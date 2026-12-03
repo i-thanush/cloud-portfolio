@@ -1,0 +1,13 @@
+{
+  "name": "cloud-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/site.test.mjs",
+    "validate:html": "html-validate site/*.html"
+  },
+  "devDependencies": {
+    "html-validate": "^9.0.0",
+    "playwright": "1.63.0"
+  }
+}

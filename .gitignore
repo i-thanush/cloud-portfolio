@@ -1,0 +1,9 @@
+node_modules/
+package-lock.json
+tests/screenshot-*.png
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfvars
+.DS_Store

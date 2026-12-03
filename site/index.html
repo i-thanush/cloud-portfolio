@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sai Thanush – Software Engineer, Backend &amp; Cloud Infrastructure</title>
+  <meta name="description" content="Software Engineer at Amazon on an AWS infrastructure team. Backend services, cloud infrastructure and automation with Java, Python, TypeScript, AWS, Kubernetes and Terraform.">
+  <link rel="canonical" href="__SITE_URL__/">
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="Sai Thanush – Software Engineer, Backend &amp; Cloud Infrastructure">
+  <meta property="og:description" content="Backend services, cloud infrastructure and the automation that lets teams ship faster and run reliably at scale.">
+  <meta property="og:url" content="__SITE_URL__/">
+  <meta property="og:image" content="__SITE_URL__/assets/sai-thanush.jpg">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0b1220">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="Sai Thanush, home">ST</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="top" class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-text">
+        <p class="eyebrow">Software Engineer · Amazon</p>
+        <h1 id="hero-title">Sai Thanush</h1>
+        <p class="lead">I build backend services, cloud infrastructure and the automation that lets
+          engineering teams ship faster and run reliably at scale.</p>
+        <ul class="facts">
+          <li><strong>5+ years</strong> across AWS, Azure and GCP</li>
+          <li><strong>Java · Python · TypeScript</strong></li>
+          <li><strong>Austin, TX</strong></li>
+        </ul>
+        <div class="cta">
+          <a class="btn primary" href="#projects">See my work</a>
+          <a class="btn" href="https://www.linkedin.com/in/sai-thanush" rel="noopener">LinkedIn</a>
+          <a class="btn" href="https://github.com/i-thanush" rel="noopener">GitHub</a>
+        </div>
+      </div>
+      <img class="portrait" src="assets/sai-thanush.jpg"
+           srcset="assets/sai-thanush-320.jpg 320w, assets/sai-thanush.jpg 640w"
+           sizes="(max-width: 720px) 200px, 320px"
+           width="320" height="320" alt="Portrait of Sai Thanush">
+    </section>
+
+    <section id="experience" class="wrap" aria-labelledby="exp-title">
+      <h2 id="exp-title">Experience</h2>
+
+      <article class="role">
+        <header>
+          <h3>Software Engineer · Amazon</h3>
+          <p class="meta">Sep 2025 – present · Austin, TX · AWS infrastructure</p>
+        </header>
+        <ul>
+          <li>Build and operate backend services in Java, Python and TypeScript on AWS (Lambda, S3, SQS, ECS/Fargate, DynamoDB).</li>
+          <li>Develop self-service infrastructure automation that lets internal teams provision and manage compute resources on their own.</li>
+          <li>Build CI/CD and release automation with AWS CDK, CloudFormation and Step Functions.</li>
+          <li>Build AI-powered automation tools that reduce operational toil, and own on-call, alarms and root-cause analyses.</li>
+        </ul>
+      </article>
+
+      <article class="role">
+        <header>
+          <h3>Software Engineer · Goldman Sachs</h3>
+          <p class="meta">May 2024 – Aug 2025 · Remote</p>
+        </header>
+        <ul>
+          <li>Designed AWS solutions on EC2, S3, Lambda and RDS, improving system performance by 25% and cutting latency by 20%.</li>
+          <li>Automated infrastructure provisioning with Terraform and CloudFormation, reducing deployment time by 40%.</li>
+          <li>Made Jenkins and GitLab CI/CD pipelines 35% faster and reduced application downtime by 20%.</li>
+        </ul>
+      </article>
+
+      <article class="role">
+        <header>
+          <h3>Software Engineer · Coforge</h3>
+          <p class="meta">Nov 2019 – Dec 2022</p>
+        </header>
+        <ul>
+          <li>Migrated on-premises applications to Azure, reducing operational costs by 40%.</li>
+          <li>Built Azure infrastructure with ARM templates, Terraform and Ansible, cutting environment setup time by 35%.</li>
+          <li>Ran containerized applications on AKS and cut incident resolution time by 25% with Azure Monitor.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section id="projects" class="wrap" aria-labelledby="proj-title">
+      <h2 id="proj-title">Open-source projects</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>DORA Metrics Service</h3>
+          <p>A REST API that records deployments and incidents, reports the four DORA metrics and
+            uses Claude to write release-health briefs. Runs on PostgreSQL across replicas, with SLOs
+            enforced by a load test in CI.</p>
+          <ul class="tags">
+            <li>Python</li><li>Claude API</li><li>PostgreSQL</li><li>Kubernetes</li><li>Terraform</li><li>ECS Fargate + RDS</li><li>k6</li>
+          </ul>
+          <p class="links"><a href="https://github.com/i-thanush/dora-metrics-service" rel="noopener">Code and design notes</a></p>
+        </article>
+        <article class="card">
+          <h3>This website</h3>
+          <p>A static site on a private S3 bucket behind CloudFront, provisioned with Terraform and
+            deployed by GitHub Actions using short-lived OIDC credentials, with browser tests in CI.</p>
+          <ul class="tags">
+            <li>AWS S3</li><li>CloudFront</li><li>Terraform</li><li>GitHub Actions</li><li>Playwright</li>
+          </ul>
+          <p class="links"><a href="https://github.com/i-thanush/cloud-portfolio" rel="noopener">Code and infrastructure</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section id="skills" class="wrap" aria-labelledby="skills-title">
+      <h2 id="skills-title">Skills</h2>
+      <dl class="skills">
+        <div><dt>Languages</dt><dd>Java · Python · TypeScript · SQL · Bash</dd></div>
+        <div><dt>Cloud</dt><dd>AWS (Lambda, DynamoDB, SQS, ECS, CDK, Step Functions) · Azure · GCP</dd></div>
+        <div><dt>Containers</dt><dd>Docker · Kubernetes · Helm</dd></div>
+        <div><dt>Infrastructure as code</dt><dd>Terraform · CloudFormation · Ansible</dd></div>
+        <div><dt>CI/CD</dt><dd>Jenkins · GitLab CI/CD · Azure DevOps</dd></div>
+        <div><dt>Observability</dt><dd>Prometheus · Grafana · Datadog</dd></div>
+      </dl>
+      <p class="edu">M.S. Information Technology and Management, The University of Texas at Dallas ·
+        AWS Certified Solutions Architect – Associate</p>
+    </section>
+
+    <section id="contact" class="wrap contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Let's talk</h2>
+      <p>I'm always happy to talk about backend systems, cloud infrastructure and automation.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://www.linkedin.com/in/sai-thanush" rel="noopener">Message me on LinkedIn</a>
+        <a class="btn" href="https://github.com/i-thanush" rel="noopener">GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>© Sai Thanush · Hosted on AWS S3 and CloudFront</p>
+  </footer>
+</body>
+</html>

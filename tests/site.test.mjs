@@ -1,0 +1,136 @@
+// Browser tests for the static site: serves ./site locally and checks it in Chromium
+// at desktop and mobile sizes. Run with: npm test
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, join, normalize, resolve } from "node:path";
+import { chromium } from "playwright";
+
+const ROOT = resolve(import.meta.dirname, "..", "site");
+const TYPES = { ".html": "text/html", ".css": "text/css", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
+
+// Minimal static server that behaves like CloudFront: index.html at "/", 404.html otherwise.
+function serve() {
+  const server = createServer(async (req, res) => {
+    const path = new URL(req.url, "http://x").pathname;
+    const file = normalize(join(ROOT, path === "/" ? "index.html" : path));
+    if (!file.startsWith(ROOT)) return res.writeHead(400).end();
+    try {
+      const body = await readFile(file);
+      res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" }).end(body);
+    } catch {
+      res.writeHead(404, { "content-type": "text/html" }).end(await readFile(join(ROOT, "404.html")));
+    }
+  });
+  return new Promise((ok) => server.listen(0, "127.0.0.1", () => ok(server)));
+}
+
+const results = [];
+async function test(name, fn) {
+  try {
+    await fn();
+    results.push(["PASS", name]);
+  } catch (err) {
+    results.push(["FAIL", name, err.message]);
+  }
+}
+
+const server = await serve();
+const base = `http://127.0.0.1:${server.address().port}`;
+const browser = await chromium.launch();
+
+for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["mobile", { width: 390, height: 844 }]]) {
+  const page = await browser.newPage({ viewport });
+  const problems = [];
+  page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
+  page.on("pageerror", (e) => problems.push(e.message));
+  page.on("response", (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`));
+
+  await page.goto(base, { waitUntil: "networkidle" });
+
+  await test(`${label}: loads with no errors or failed requests`, async () => {
+    assert.deepEqual(problems, []);
+  });
+
+  await test(`${label}: title, one h1 and all sections present`, async () => {
+    assert.match(await page.title(), /Sai Thanush/);
+    assert.equal(await page.locator("h1").count(), 1);
+    for (const id of ["experience", "projects", "skills", "contact"]) {
+      assert.equal(await page.locator(`section#${id}`).count(), 1, `missing #${id}`);
+    }
+  });
+
+  await test(`${label}: no horizontal scrolling`, async () => {
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 0, `page is ${overflow}px wider than the viewport`);
+  });
+
+  await test(`${label}: portrait image is loaded`, async () => {
+    const ok = await page.locator("img.portrait").evaluate((img) => img.complete && img.naturalWidth > 0);
+    assert.ok(ok);
+  });
+
+  await page.screenshot({ path: `tests/screenshot-${label}.png`, fullPage: true });
+  await page.close();
+}
+
+const page = await browser.newPage();
+await page.goto(base);
+
+await test("every image has alt text", async () => {
+  const missing = await page.locator("img:not([alt]), img[alt='']").count();
+  assert.equal(missing, 0);
+});
+
+await test("headings do not skip levels", async () => {
+  const levels = await page.$$eval("h1,h2,h3,h4", (hs) => hs.map((h) => Number(h.tagName[1])));
+  levels.forEach((lvl, i) => i && assert.ok(lvl - levels[i - 1] <= 1, `h${levels[i - 1]} -> h${lvl}`));
+});
+
+await test("in-page links point at existing sections", async () => {
+  const hrefs = await page.$$eval("a[href^='#']", (as) => as.map((a) => a.getAttribute("href")));
+  for (const href of hrefs) assert.equal(await page.locator(href).count(), 1, `${href} has no target`);
+});
+
+await test("external links use https and noopener", async () => {
+  const links = await page.$$eval("a[href^='http']", (as) => as.map((a) => [a.href, a.rel]));
+  assert.ok(links.length > 0);
+  for (const [href, rel] of links) {
+    assert.ok(href.startsWith("https://"), href);
+    assert.match(rel, /noopener/, href);
+  }
+});
+
+await test("skip link becomes visible on keyboard focus", async () => {
+  await page.keyboard.press("Tab");
+  const box = await page.locator(".skip").boundingBox();
+  assert.ok(box && box.x >= 0, "skip link stays off-screen");
+});
+
+await test("page works with a strict CSP (no inline styles or scripts)", async () => {
+  const inline = await page.evaluate(
+    () => document.querySelectorAll("script, [style], [onclick], [onload]").length,
+  );
+  assert.equal(inline, 0);
+});
+
+await test("social preview tags are present", async () => {
+  for (const prop of ["og:title", "og:description", "og:image", "og:url"]) {
+    assert.equal(await page.locator(`meta[property='${prop}']`).count(), 1, prop);
+  }
+  assert.equal(await page.locator("meta[name='description']").count(), 1);
+});
+
+await test("unknown pages return the 404 page", async () => {
+  const res = await page.goto(`${base}/does-not-exist`);
+  assert.equal(res.status(), 404);
+  assert.match(await page.locator("h1").innerText(), /not found/i);
+});
+
+await browser.close();
+server.close();
+
+for (const [status, name, detail] of results) console.log(`${status}  ${name}${detail ? `\n      ${detail}` : ""}`);
+const failed = results.filter(([s]) => s === "FAIL").length;
+console.log(`\n${results.length - failed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);
