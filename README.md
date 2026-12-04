@@ -52,7 +52,11 @@ tests/site.test.mjs   Playwright browser tests
 - one `h1`, no skipped heading levels, alt text on every image
 - every in-page link has a target; external links use HTTPS and `rel="noopener"`
 - the skip link appears on keyboard focus
-- no inline scripts or styles, so the strict CSP cannot break the page
+- no inline scripts or styles, and the test server sends the production CSP
+  (`script-src 'self'`), so a policy violation fails the run
+- the mobile menu opens, closes with Escape and returns focus to its button
+- with reduced motion there is no intro and nothing waits to animate in
+- with JavaScript off, navigation and all content still work
 - social preview (`og:`) tags are present, and unknown paths return the 404 page
 
 CI also runs `html-validate` and `terraform fmt` / `validate`, and uploads screenshots of each run.

@@ -7,7 +7,10 @@ import { extname, join, normalize, resolve } from "node:path";
 import { chromium } from "playwright";
 
 const ROOT = resolve(import.meta.dirname, "..", "site");
-const TYPES = { ".html": "text/html", ".css": "text/css", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
+const TYPES = { ".html": "text/html", ".css": "text/css", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".js": "text/javascript" };
+
+// Same policy CloudFront sends (infra/terraform/main.tf), so any violation shows up as a console error.
+const CSP = "default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
 
 // Minimal static server that behaves like CloudFront: index.html at "/", 404.html otherwise.
 function serve() {
@@ -17,7 +20,7 @@ function serve() {
     if (!file.startsWith(ROOT)) return res.writeHead(400).end();
     try {
       const body = await readFile(file);
-      res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" }).end(body);
+      res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "content-security-policy": CSP }).end(body);
     } catch {
       res.writeHead(404, { "content-type": "text/html" }).end(await readFile(join(ROOT, "404.html")));
     }
@@ -109,7 +112,9 @@ await test("skip link becomes visible on keyboard focus", async () => {
 
 await test("page works with a strict CSP (no inline styles or scripts)", async () => {
   const inline = await page.evaluate(
-    () => document.querySelectorAll("script, [style], [onclick], [onload]").length,
+    () => document.querySelectorAll(
+      "script:not([src]):not([type='application/ld+json']), [style], [onclick], [onload]",
+    ).length,
   );
   assert.equal(inline, 0);
 });
@@ -119,6 +124,37 @@ await test("social preview tags are present", async () => {
     assert.equal(await page.locator(`meta[property='${prop}']`).count(), 1, prop);
   }
   assert.equal(await page.locator("meta[name='description']").count(), 1);
+});
+
+await test("mobile menu opens, closes with Escape and returns focus", async () => {
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await phone.goto(base);
+  const btn = phone.locator("#menu-btn");
+  await btn.click();
+  assert.equal(await btn.getAttribute("aria-expanded"), "true");
+  await phone.locator("#menu a[href='#projects']").waitFor({ state: "visible" });
+  await phone.keyboard.press("Escape");
+  assert.equal(await btn.getAttribute("aria-expanded"), "false");
+  assert.equal(await phone.evaluate(() => document.activeElement?.id), "menu-btn");
+  await phone.close();
+});
+
+await test("with reduced motion everything is visible at once and no intro shows", async () => {
+  const calm = await browser.newPage({ reducedMotion: "reduce" });
+  await calm.goto(base, { waitUntil: "networkidle" });
+  assert.equal(await calm.locator("#loader").isVisible(), false);
+  const hidden = await calm.$$eval(".reveal", (els) => els.filter((e) => getComputedStyle(e).opacity !== "1").length);
+  assert.equal(hidden, 0);
+  await calm.close();
+});
+
+await test("content is readable with scripts disabled", async () => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const nojs = await ctx.newPage();
+  await nojs.goto(base);
+  assert.equal(await nojs.locator("#menu a[href='#projects']").isVisible(), true);
+  assert.match(await nojs.locator("#experience").innerText(), /Goldman Sachs/);
+  await ctx.close();
 });
 
 await test("unknown pages return the 404 page", async () => {
