@@ -7,6 +7,9 @@ bucket behind CloudFront, provisioned with Terraform and deployed by GitHub Acti
 short-lived OIDC credentials. No servers, no runtime libraries and no stored AWS keys; the small
 script is written in strict TypeScript and only enhances a page that works without it.
 
+**Live:** https://i-thanush.github.io/cloud-portfolio/ (GitHub Pages, published after CI passes). The
+S3 + CloudFront setup below is the production-style deployment.
+
 ![Preview of the site](docs/preview.png)
 
 ## Architecture
