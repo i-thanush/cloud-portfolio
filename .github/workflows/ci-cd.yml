@@ -15,15 +15,18 @@ concurrency:
 jobs:
   test:
     name: Validate and browser-test the site
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # pinned: browser system packages are known to install cleanly on this image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        timeout-minutes: 8
       - name: Validate HTML
         run: npm run validate:html
       - name: Browser tests (desktop and mobile)
