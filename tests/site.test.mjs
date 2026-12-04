@@ -29,6 +29,8 @@ function serve() {
 }
 
 const results = [];
+// Number of test() calls in this file: 2 viewports x 4 + the page-wide tests below.
+const TOTAL_TESTS = 8 + (await readFile(new URL(import.meta.url), "utf8")).split("\nawait test(").length - 1;
 async function test(name, fn) {
   try {
     await fn();
@@ -58,7 +60,7 @@ for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["mo
   await test(`${label}: title, one h1 and all sections present`, async () => {
     assert.match(await page.title(), /Sai Thanush/);
     assert.equal(await page.locator("h1").count(), 1);
-    for (const id of ["experience", "projects", "skills", "contact"]) {
+    for (const id of ["about", "principles", "experience", "projects", "skills", "contact"]) {
       assert.equal(await page.locator(`section#${id}`).count(), 1, `missing #${id}`);
     }
   });
@@ -155,6 +157,53 @@ await test("content is readable with scripts disabled", async () => {
   assert.equal(await nojs.locator("#menu a[href='#projects']").isVisible(), true);
   assert.match(await nojs.locator("#experience").innerText(), /Goldman Sachs/);
   await ctx.close();
+});
+
+await test("experience tabs follow the WAI-ARIA tabs pattern", async () => {
+  const tabs = await browser.newPage();
+  await tabs.goto(base);
+  const sel = () => tabs.$$eval("[role=tab]", (ts) => ts.map((t) => t.getAttribute("aria-selected")));
+  assert.deepEqual(await sel(), ["true", "false", "false"]);
+  assert.equal(await tabs.locator("[role=tabpanel]:visible").count(), 1);
+  await tabs.locator("#tab-amazon").focus();
+  await tabs.keyboard.press("ArrowRight");
+  assert.deepEqual(await sel(), ["false", "true", "false"]);
+  assert.equal(await tabs.evaluate(() => document.activeElement?.id), "tab-gs");
+  assert.equal(await tabs.locator("#panel-gs").isVisible(), true);
+  await tabs.keyboard.press("End");
+  assert.deepEqual(await sel(), ["false", "false", "true"]);
+  await tabs.keyboard.press("ArrowRight");
+  assert.deepEqual(await sel(), ["true", "false", "false"], "arrow keys wrap around");
+  await tabs.locator("#tab-coforge").click();
+  assert.equal(await tabs.locator("#panel-coforge").isVisible(), true);
+  await tabs.close();
+});
+
+await test("project details open and close like an accordion", async () => {
+  const acc = await browser.newPage();
+  await acc.goto(base);
+  const first = acc.locator("details.accordion").first();
+  assert.equal(await first.evaluate((d) => d.open), false);
+  await first.locator("summary").click();
+  assert.equal(await first.evaluate((d) => d.open), true);
+  assert.match(await first.innerText(), /advisory lock/);
+  await acc.close();
+});
+
+await test("reading progress grows and back-to-top appears after scrolling", async () => {
+  const sc = await browser.newPage({ reducedMotion: "reduce" });
+  await sc.goto(base);
+  assert.equal(await sc.locator("#to-top.show").count(), 0);
+  await sc.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await sc.locator("#to-top.show").waitFor();
+  const p = await sc.locator("#progress-bar").evaluate((el) => Number(getComputedStyle(el).getPropertyValue("--p")));
+  assert.ok(p > 0.95, `progress is ${p}`);
+  await sc.close();
+});
+
+await test("the stated test count on the page matches this suite", async () => {
+  const stated = await page.locator("#projects dd", { hasText: /^\d+$/ }).allInnerTexts();
+  assert.ok(stated.includes(String(TOTAL_TESTS)), `page says ${stated}, suite has ${TOTAL_TESTS}`);
 });
 
 await test("unknown pages return the 404 page", async () => {

@@ -4,7 +4,8 @@
 
 My personal website, built and run the way I would ship a production static site: a private S3
 bucket behind CloudFront, provisioned with Terraform and deployed by GitHub Actions with
-short-lived OIDC credentials. No servers, no JavaScript and no stored AWS keys.
+short-lived OIDC credentials. No servers, no runtime libraries and no stored AWS keys; the small
+script is written in strict TypeScript and only enhances a page that works without it.
 
 ![Preview of the site](docs/preview.png)
 
@@ -27,7 +28,7 @@ flowchart LR
 |---|---|
 | Bucket exposure | All public access blocked; only this CloudFront distribution can read it (OAC + `AWS:SourceArn` condition) |
 | HTTPS | HTTP redirects to HTTPS; HSTS for one year |
-| Security headers | Strict Content-Security-Policy (no scripts at all), `X-Frame-Options: DENY`, `nosniff`, referrer policy |
+| Security headers | Strict Content-Security-Policy (only the site's own scripts and styles), `X-Frame-Options: DENY`, `nosniff`, referrer policy |
 | Deploy credentials | GitHub OIDC role that only this repo's `production` environment can assume, limited to this bucket and distribution |
 | Caching | Assets cached for a week, HTML for five minutes, invalidation on every deploy |
 | Missing pages | Private-bucket 403/404 responses are served as a real 404 page |
@@ -37,7 +38,8 @@ flowchart LR
 ## Repository layout
 
 ```
-site/                 the website (plain HTML and CSS)
+site/                 the website (HTML, CSS, compiled script and images)
+src/app.ts            the site's script in strict TypeScript (npm run build -> site/app.js)
 infra/terraform/      S3, CloudFront, security headers, GitHub OIDC deploy role
 tests/site.test.mjs   Playwright browser tests
 .github/workflows/    CI/CD pipeline
@@ -57,6 +59,9 @@ tests/site.test.mjs   Playwright browser tests
 - the mobile menu opens, closes with Escape and returns focus to its button
 - with reduced motion there is no intro and nothing waits to animate in
 - with JavaScript off, navigation and all content still work
+- experience tabs follow the WAI-ARIA tabs pattern (arrow keys, Home, End), project details open
+  as an accordion, and the reading progress and back-to-top controls respond to scrolling
+- the test count shown on the page matches this suite
 - social preview (`og:`) tags are present, and unknown paths return the 404 page
 
 CI also runs `html-validate` and `terraform fmt` / `validate`, and uploads screenshots of each run.
