@@ -61,7 +61,7 @@ for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["mo
   await test(`${label}: title, one h1 and all sections present`, async () => {
     assert.match(await page.title(), /Sai Thanush/);
     assert.equal(await page.locator("h1").count(), 1);
-    for (const id of ["about", "principles", "experience", "projects", "skills", "contact"]) {
+    for (const id of ["about", "principles", "experience", "projects", "skills", "education", "contact"]) {
       assert.equal(await page.locator(`section#${id}`).count(), 1, `missing #${id}`);
     }
   });
@@ -205,6 +205,12 @@ await test("reading progress grows and back-to-top appears after scrolling", asy
 await test("the stated test count on the page matches this suite", async () => {
   const stated = await page.locator("#projects dd", { hasText: /^\d+$/ }).allInnerTexts();
   assert.ok(stated.includes(String(TOTAL_TESTS)), `page says ${stated}, suite has ${TOTAL_TESTS}`);
+});
+
+await test("certifications link to their Credly verification pages", async () => {
+  const hrefs = await page.$$eval("#education a.verify", (as) => as.map((a) => a.href));
+  assert.equal(hrefs.length, 3);
+  for (const href of hrefs) assert.match(href, /^https:\/\/www\.credly\.com\/badges\/[0-9a-f-]{36}$/);
 });
 
 await test("unknown pages return the 404 page", async () => {

@@ -265,6 +265,15 @@
     interface Ember { x: number; y: number; r: number; vy: number; vx: number; a: number; hue: number }
     let w = 0, h = 0, running = false, visible = true, raf = 0;
     let parts: Ember[] = [];
+    // ember hues come from the active palette (--e1, --e2) and follow palette changes
+    let hues: [number, number] = [348, 24];
+    const readHues = (): void => {
+      const css = getComputedStyle(root);
+      const a = Number.parseFloat(css.getPropertyValue("--e1"));
+      const b = Number.parseFloat(css.getPropertyValue("--e2"));
+      hues = [Number.isFinite(a) ? a : 348, Number.isFinite(b) ? b : 24];
+      for (const p of parts) p.hue = Math.random() < 0.75 ? hues[0] : hues[1];
+    };
     const spawn = (anywhere: boolean): Ember => ({
       x: Math.random() * w,
       y: anywhere ? Math.random() * h : h + 10,
@@ -272,7 +281,7 @@
       vy: Math.random() * 0.35 + 0.12,
       vx: (Math.random() - 0.5) * 0.15,
       a: Math.random() * 0.6 + 0.25,
-      hue: Math.random() < 0.75 ? 348 : 24,
+      hue: Math.random() < 0.75 ? hues[0] : hues[1],
     });
     const size = (): void => {
       const r = canvas.getBoundingClientRect();
@@ -292,7 +301,7 @@
           const q = parts[j]!;
           const dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy;
           if (d2 < 9000) {
-            ctx.strokeStyle = `hsla(348, 85%, 60%, ${0.12 * (1 - d2 / 9000)})`;
+            ctx.strokeStyle = `hsla(${hues[0]}, 85%, 60%, ${0.12 * (1 - d2 / 9000)})`;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(q.x, q.y);
@@ -325,8 +334,13 @@
         cancelAnimationFrame(raf);
       }
     };
+    readHues();
     size();
     draw();
+    new MutationObserver(() => {
+      readHues();
+      draw();
+    }).observe(root, { attributes: true, attributeFilter: ["data-palette"] });
     let resizeTimer = 0;
     window.addEventListener("resize", () => {
       window.clearTimeout(resizeTimer);
