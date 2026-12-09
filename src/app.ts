@@ -636,6 +636,57 @@
     });
   }
 
+  // ---- certification slider: a native scroller; cards angle away from the centre in 3D ----
+  // How it works: each card's distance from the scroller's centre (in card widths) sets its
+  // rotateY, depth and scale, recomputed on every scroll frame. Buttons and arrow keys scroll by
+  // one card; snap points keep a card centred. Without the script it is still a swipeable list.
+  const certs = byId("certs");
+  if (certs) {
+    const cards = Array.from(certs.querySelectorAll<HTMLElement>(".cert"));
+    const btns = Array.from(document.querySelectorAll<HTMLButtonElement>('.slide-btn[aria-controls="certs"]'));
+    let sraf = 0;
+    const shape = (): void => {
+      sraf = 0;
+      const box = certs.getBoundingClientRect();
+      const mid = box.left + box.width / 2;
+      let best = 0, bestD = Infinity;
+      cards.forEach((card, i) => {
+        const r = card.getBoundingClientRect();
+        const o = (r.left + r.width / 2 - mid) / r.width;
+        if (Math.abs(o) < bestD) { bestD = Math.abs(o); best = i; }
+        if (motion) {
+          const a = Math.max(-1.6, Math.min(1.6, o));
+          card.style.transform = `rotateY(${(-a * 26).toFixed(2)}deg) translateZ(${(-Math.abs(a) * 70).toFixed(1)}px) scale(${(1 - Math.abs(a) * 0.08).toFixed(3)})`;
+          card.style.opacity = String(Math.max(0.45, 1 - Math.abs(a) * 0.35));
+        }
+      });
+      cards.forEach((card, i) => card.classList.toggle("is-center", i === best));
+      btns[0]!.disabled = best === 0;
+      btns[1]!.disabled = best === cards.length - 1;
+    };
+    const queue = (): void => {
+      if (!sraf) sraf = requestAnimationFrame(shape);
+    };
+    const by = (dir: number): void => {
+      const current = cards.findIndex((c) => c.classList.contains("is-center"));
+      const next = cards[Math.max(0, Math.min(cards.length - 1, current + dir))];
+      if (!next) return;
+      const box = certs.getBoundingClientRect();
+      const r = next.getBoundingClientRect();
+      certs.scrollBy({ left: r.left + r.width / 2 - (box.left + box.width / 2), behavior: motion ? "smooth" : "auto" });
+    };
+    certs.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    for (const b of btns) b.addEventListener("click", () => by(Number(b.dataset["dir"])));
+    certs.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        by(e.key === "ArrowRight" ? 1 : -1);
+      }
+    });
+    shape();
+  }
+
   // ---- drifting embers behind the hero; paused when hidden or off screen ----
   const canvas = byId<HTMLCanvasElement>("embers");
   const ctx = canvas?.getContext("2d") ?? null;

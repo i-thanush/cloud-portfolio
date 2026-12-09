@@ -325,7 +325,7 @@ code { font-size: .92em; color: var(--tag-ink); }
 .verify:hover { text-decoration: underline; }
 .earlier { margin: var(--s4) 0 0; color: var(--muted); font-size: var(--fs-s); }
 .earlier strong { color: var(--ink); }
-@media (max-width: 860px) { .edu, .certs { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .edu { grid-template-columns: 1fr; } }
 
 /* dark chapters: the same tokens, re-pointed for a deep teal ground */
 .band-dark {
@@ -386,6 +386,28 @@ code { font-size: .92em; color: var(--tag-ink); }
 .dots a:focus-visible { outline-offset: 4px; }
 
 .depth { transition: transform .25s var(--ease); will-change: transform; }
+
+/* certification slider: a native scroller (works without script); the script adds 3D angles */
+.slider { position: relative; }
+.slider .certs { display: flex; gap: var(--s4); overflow-x: auto; scroll-snap-type: x mandatory; padding: var(--s3) max(8%, calc(50% - 230px)) var(--s4); scrollbar-width: none; perspective: 1100px; }
+.slider .certs::-webkit-scrollbar { display: none; }
+.slider .cert { flex: 0 0 min(460px, 84%); scroll-snap-align: center; transform-style: preserve-3d; transition: border-color .25s; }
+.slider .cert.is-center { border-color: rgb(var(--acc-rgb) / .55); box-shadow: 0 30px 60px -30px rgb(var(--acc-rgb) / .6); }
+.slider-nav { display: flex; justify-content: center; gap: var(--s2); }
+.slide-btn { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--bg); color: var(--ink); font-size: 18px; cursor: pointer; transition: border-color .2s, color .2s; }
+.slide-btn:hover { border-color: var(--red); color: var(--red); }
+.slide-btn:disabled { opacity: .35; cursor: default; }
+
+/* flowing background lines behind the contact section */
+.band-contact { overflow: hidden; }
+.paths { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.paths path { fill: none; stroke: rgb(var(--acc-rgb) / .22); stroke-width: 1.5; stroke-dasharray: 14 22; }
+.motion .paths path { animation: flow-line 18s linear infinite; }
+.motion .paths path:nth-child(2) { animation-duration: 24s; stroke: rgb(var(--warm-rgb) / .28); }
+.motion .paths path:nth-child(3) { animation-duration: 30s; animation-direction: reverse; }
+.motion .paths path:nth-child(4) { animation-duration: 21s; stroke: rgb(var(--warm-rgb) / .2); }
+@keyframes flow-line { to { stroke-dashoffset: -720; } }
+.contact { position: relative; }
 
 /* contact, footer, back to top */
 .band-contact { text-align: center; background: radial-gradient(60% 80% at 50% 100%, rgb(var(--acc-rgb) / .25), transparent 70%), var(--bg); }

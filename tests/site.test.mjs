@@ -126,12 +126,14 @@ await test("skip link becomes visible on keyboard focus", async () => {
 });
 
 await test("page works with a strict CSP (no inline styles or scripts)", async () => {
-  const inline = await page.evaluate(
-    () => document.querySelectorAll(
-      "script:not([src]):not([type='application/ld+json']), [style], [onclick], [onload]",
-    ).length,
-  );
-  assert.equal(inline, 0);
+  // Check the HTML as served: the CSP forbids inline <script>, style="" and on*= handlers in
+  // markup. (Styles the script sets through the CSSOM are allowed by CSP and not counted.)
+  const html = await (await fetch(base)).text();
+  const markup = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, "");
+  assert.equal((markup.match(/<script(?![^>]*\bsrc=)[^>]*>/g) ?? []).length, 0, "inline script");
+  assert.equal((markup.match(/\sstyle=/g) ?? []).length, 0, "inline style attribute");
+  assert.equal((markup.match(/\son[a-z]+=/g) ?? []).length, 0, "inline event handler");
+  // CSP violations at runtime surface as console errors, which the viewport tests fail on
 });
 
 await test("social preview tags are present", async () => {
@@ -312,6 +314,21 @@ await test("3D journey stays off on phones and with reduced motion", async () =>
   await calm.waitForLoadState("networkidle");
   assert.equal(await calm.locator("html.journey").count(), 0);
   await calm.close();
+});
+
+await test("certification slider: buttons and arrow keys move one card at a time", async () => {
+  const sl = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await sl.goto(base);
+  await sl.locator("#certs").scrollIntoViewIfNeeded();
+  const center = () => sl.$$eval("#certs .cert", (cs) => cs.findIndex((c) => c.classList.contains("is-center")));
+  assert.equal(await center(), 0);
+  assert.equal(await sl.locator('.slide-btn[data-dir="-1"]').isDisabled(), true);
+  await sl.locator('.slide-btn[data-dir="1"]').click();
+  await sl.waitForFunction(() => document.querySelectorAll("#certs .cert")[1].classList.contains("is-center"));
+  await sl.locator("#certs").focus();
+  await sl.keyboard.press("ArrowRight");
+  await sl.waitForFunction(() => document.querySelectorAll("#certs .cert")[2].classList.contains("is-center"));
+  await sl.close();
 });
 
 await test("unknown pages return the 404 page", async () => {

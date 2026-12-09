@@ -259,7 +259,7 @@
               behind CloudFront and deployed by GitHub Actions with short-lived credentials.</p>
             <dl class="proof">
               <div><dt>Long-lived AWS keys</dt><dd>0</dd></div>
-              <div><dt>Browser tests per run</dt><dd>31</dd></div>
+              <div><dt>Browser tests per run</dt><dd>32</dd></div>
               <div><dt>Runtime libraries</dt><dd>0</dd></div>
             </dl>
             <details class="accordion">
@@ -326,8 +326,9 @@
           </article>
         </div>
 
-        <h3 class="sub reveal">Certifications</h3>
-        <ul class="certs">
+        <h3 class="sub reveal" id="certs-title">Certifications</h3>
+        <div class="slider reveal">
+        <ul class="certs" id="certs" aria-labelledby="certs-title" tabindex="0">
           <li class="cert glass reveal">
             <span class="issuer" aria-hidden="true">AWS</span>
             <div>
@@ -361,11 +362,23 @@
             </div>
           </li>
         </ul>
+        <div class="slider-nav">
+          <button type="button" class="slide-btn" data-dir="-1" aria-controls="certs" aria-label="Previous certification">←</button>
+          <button type="button" class="slide-btn" data-dir="1" aria-controls="certs" aria-label="Next certification">→</button>
+        </div>
+        </div>
         <p class="earlier reveal"><strong>Earlier:</strong> Micro Controller (Jun 2017) and IoT Certification (Jul 2017), Real Time Signals Technologies.</p>
       </div>
     </section>
 
     <section class="band band-contact" id="contact" aria-labelledby="contact-title">
+      <svg class="paths" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-50 320 C 200 180, 400 380, 650 240 S 1050 120, 1250 260"/>
+        <path d="M-50 280 C 220 120, 420 340, 660 200 S 1060 80, 1250 220"/>
+        <path d="M-50 360 C 180 240, 380 420, 640 290 S 1040 170, 1250 300"/>
+        <path d="M-50 240 C 240 80, 440 300, 670 160 S 1070 40, 1250 180"/>
+        <path d="M-50 390 C 160 290, 360 440, 630 330 S 1030 220, 1250 340"/>
+      </svg>
       <div class="wrap contact reveal">
         <h2 id="contact-title">Let's build something</h2>
         <p>Open to conversations about software engineering roles, from services and data to cloud and delivery.</p>
