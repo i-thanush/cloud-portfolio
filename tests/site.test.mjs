@@ -245,6 +245,12 @@ await test("with reduced motion the skill playground is a plain list", async () 
   await calm.close();
 });
 
+await test("hero numbers match the page: certifications earned", async () => {
+  const stated = await page.locator(".hero-stats div", { hasText: "Certifications earned" }).locator("dd").innerText();
+  const listed = await page.locator("#education .cert").count();
+  assert.equal(Number(stated), listed);
+});
+
 await test("unknown pages return the 404 page", async () => {
   const res = await page.goto(`${base}/does-not-exist`);
   assert.equal(res.status(), 404);

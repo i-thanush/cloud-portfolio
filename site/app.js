@@ -71,7 +71,7 @@
         }
     }
     // ---- reveal on scroll; the hero waits for the intro ----
-    const introDelay = root.classList.contains("intro") ? 1700 : 80;
+    const introDelay = root.classList.contains("intro") ? 2100 : 80;
     const heroItems = Array.from(document.querySelectorAll(".hero .reveal"));
     heroItems.forEach((el, i) => window.setTimeout(() => el.classList.add("in"), introDelay + i * 90));
     const revealer = new IntersectionObserver((entries) => {
