@@ -63,3 +63,35 @@ back to a small script for the progress bar and simply skip the recede effect.
 Keyboard-operable tabs (arrows, Home, End), skip link, visible focus, 44 px touch targets,
 decorative layers marked `aria-hidden`, and everything still readable with scripts off. All of
 it is checked by the Playwright tests in [`tests/site.test.mjs`](../tests/site.test.mjs).
+
+## 8. 3D scroll journey
+
+Every top-level section becomes a "station" inside one `transform-style: preserve-3d` world under
+a `perspective` container. Each station gets a fixed 3D pose along a winding path. The page keeps
+its native scrollbar; scroll position maps to a camera position between stations, holding still
+for the first 35% of each segment so there is time to read, then easing on. The world is moved
+the opposite way so the current station faces you square-on. Stations behind the camera fade out
+and stop receiving clicks. Links, keyboard focus and the side dots all move the camera.
+
+**Smooth scrolling feel** (the idea behind libraries like Lenis): the camera doesn't jump to the
+scroll position; each frame it moves 12% of the way there. The scrollbar, keyboard and screen
+readers keep working natively because the scrolling itself is never hijacked.
+
+## 9. 3D point network (the idea behind Vanta-style backgrounds)
+
+Points live in a 3D box that rotates slowly and tilts toward the pointer. Each frame, every point
+is rotated (two 2D rotations: around Y, then X) and projected with perspective
+(`scale = F / (F + z)`), so far points are smaller and fainter. The rotation is rigid, so the
+pairs of points close enough to be linked never change; they are computed once on resize.
+
+## 10. Decoding headings (a classic text effect)
+
+When a section title comes into view, each letter shows random glyphs and locks into place from
+left to right over about 650 ms. The real text is set as `aria-label` first, so screen readers
+only ever hear the title.
+
+## 11. 3D card slider
+
+The certifications row is a native horizontal scroller with scroll-snap, so it works by touch
+and without the script. On each scroll frame, every card's distance from the centre (in card
+widths) sets its `rotateY`, depth and scale. Buttons and arrow keys scroll exactly one card.

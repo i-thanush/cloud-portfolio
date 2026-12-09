@@ -482,7 +482,8 @@
             dots.setAttribute("aria-label", "Journey stations");
             dots.innerHTML = stationEls
                 .map((el, i) => {
-                const label = el.querySelector("h1, h2")?.textContent?.trim() ?? `Station ${i + 1}`;
+                const head = el.querySelector("h1, h2");
+                const label = (head?.dataset["text"] ?? head?.textContent ?? `Station ${i + 1}`).trim();
                 return `<li><a href="#${el.id}" aria-label="${label.replace(/"/g, "")}"></a></li>`;
             })
                 .join("");
@@ -495,6 +496,9 @@
         const GAP = 2300;
         let poses = [];
         let segLen = 1, active = -1, raf = 0, on = false;
+        // smooth scrolling feel (the idea behind Lenis) without taking over the scrollbar: the page
+        // scrolls natively, and the camera eases toward the scroll position each frame
+        let smooth = 0;
         const layout = () => {
             const vw = window.innerWidth, vh = window.innerHeight;
             poses = stationEls.map((el, i) => {
@@ -532,7 +536,13 @@
         const lerp = (a, b, t) => a + (b - a) * t;
         const render = () => {
             raf = 0;
-            const cam = camAt(window.scrollY);
+            const target = window.scrollY;
+            smooth += (target - smooth) * 0.12;
+            if (Math.abs(target - smooth) < 0.5)
+                smooth = target;
+            else
+                raf = requestAnimationFrame(render);
+            const cam = camAt(smooth);
             const i = Math.min(Math.floor(cam), poses.length - 2), t = cam - i;
             const a = poses[i], b = poses[i + 1] ?? a;
             const x = lerp(a.x, b.x, t), y = lerp(a.y, b.y, t), z = lerp(a.z, b.z, t), ry = lerp(a.ry, b.ry, t);
@@ -549,6 +559,9 @@
             if (now !== active) {
                 active = now;
                 stationEls.forEach((el, k) => el.classList.toggle("station-active", k === active));
+                const st = stationEls[active];
+                if (st)
+                    document.dispatchEvent(new CustomEvent("station-change", { detail: st }));
                 dotLinks.forEach((d, k) => (k === active ? d.setAttribute("aria-current", "step") : d.removeAttribute("aria-current")));
                 const id = stationEls[active]?.id;
                 for (const a2 of navLinks) {
@@ -575,6 +588,7 @@
             root.classList.remove("journey-pending");
             document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
             layout();
+            smooth = window.scrollY;
             render();
             viewBtn.textContent = "Flat view";
             viewBtn.setAttribute("aria-pressed", "false");
@@ -730,31 +744,25 @@
         });
         shape();
     }
-    // ---- drifting embers behind the hero; paused when hidden or off screen ----
+    // ---- 3D point network behind the hero (the idea behind Vanta-style backgrounds) ----
+    // How it works: points live in a 3D box. Each frame the box is rotated a little (plus a tilt that
+    // follows the pointer) and every point is projected to 2D with perspective: farther points are
+    // drawn smaller and fainter. Because the rotation is rigid, the pairs of points close enough to
+    // be joined by a line never change, so they are found once instead of every frame.
     const canvas = byId("embers");
     const ctx = canvas?.getContext("2d") ?? null;
     if (canvas && ctx) {
-        let w = 0, h = 0, running = false, visible = true, raf = 0;
-        let parts = [];
-        // ember hues come from the active palette (--e1, --e2) and follow palette changes
-        let hues = [348, 24];
+        let w = 0, h = 0, running = false, visible = true, raf = 0, t0 = performance.now();
+        let pts = [];
+        let pairs = []; // a, b, closeness 0..1
+        let tiltX = 0, tiltY = 0, aimX = 0, aimY = 0;
+        let hues = [174, 185];
         const readHues = () => {
             const css = getComputedStyle(root);
             const a = Number.parseFloat(css.getPropertyValue("--e1"));
             const b = Number.parseFloat(css.getPropertyValue("--e2"));
-            hues = [Number.isFinite(a) ? a : 348, Number.isFinite(b) ? b : 24];
-            for (const p of parts)
-                p.hue = Math.random() < 0.75 ? hues[0] : hues[1];
+            hues = [Number.isFinite(a) ? a : 174, Number.isFinite(b) ? b : 185];
         };
-        const spawn = (anywhere) => ({
-            x: Math.random() * w,
-            y: anywhere ? Math.random() * h : h + 10,
-            r: Math.random() * 1.8 + 0.4,
-            vy: Math.random() * 0.35 + 0.12,
-            vx: (Math.random() - 0.5) * 0.15,
-            a: Math.random() * 0.6 + 0.25,
-            hue: Math.random() < 0.75 ? hues[0] : hues[1],
-        });
         const size = () => {
             const r = canvas.getBoundingClientRect();
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -763,37 +771,57 @@
             canvas.width = Math.round(w * dpr);
             canvas.height = Math.round(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            parts = Array.from({ length: Math.round(Math.min(90, (w * h) / 16000)) }, () => spawn(true));
-        };
-        const draw = () => {
-            ctx.clearRect(0, 0, w, h);
-            for (let i = 0; i < parts.length; i++) {
-                const p = parts[i];
-                for (let j = i + 1; j < parts.length; j++) {
-                    const q = parts[j];
-                    const dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy;
-                    if (d2 < 9000) {
-                        ctx.strokeStyle = `hsla(${hues[0]}, 85%, 60%, ${0.12 * (1 - d2 / 9000)})`;
-                        ctx.beginPath();
-                        ctx.moveTo(p.x, p.y);
-                        ctx.lineTo(q.x, q.y);
-                        ctx.stroke();
-                    }
+            const n = Math.round(Math.min(140, Math.max(50, (w * h) / 11000)));
+            pts = Array.from({ length: n }, () => ({
+                x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() * 2 - 1,
+                r: Math.random() * 1.6 + 0.8, warm: Math.random() < 0.25,
+            }));
+            pairs = [];
+            const LINK = 0.42;
+            for (let a2 = 0; a2 < n; a2++) {
+                for (let b2 = a2 + 1; b2 < n; b2++) {
+                    const p = pts[a2], q = pts[b2];
+                    const d = Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
+                    if (d < LINK)
+                        pairs.push([a2, b2, 1 - d / LINK]);
                 }
-                ctx.fillStyle = `hsla(${p.hue}, 95%, 62%, ${p.a})`;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                ctx.fill();
             }
         };
-        const frame = () => {
-            for (const p of parts) {
-                p.y -= p.vy;
-                p.x += p.vx;
-                if (p.y < -10 || p.x < -10 || p.x > w + 10)
-                    Object.assign(p, spawn(false));
+        const proj = [];
+        const draw = (now) => {
+            const t = (now - t0) / 1000;
+            tiltX += (aimX - tiltX) * 0.05;
+            tiltY += (aimY - tiltY) * 0.05;
+            const ay = t * 0.08 + tiltX * 0.6, ax = 0.35 + tiltY * 0.4;
+            const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
+            const scale = Math.max(w, h) * 0.62, F = 2.6;
+            ctx.clearRect(0, 0, w, h);
+            pts.forEach((p, k) => {
+                const x1 = p.x * cy + p.z * sy, z1 = -p.x * sy + p.z * cy;
+                const y1 = p.y * cx - z1 * sx, z2 = p.y * sx + z1 * cx;
+                const persp = F / (F + z2);
+                proj[k] = { x: w / 2 + x1 * scale * persp, y: h / 2 + y1 * scale * persp, k: persp };
+            });
+            ctx.lineWidth = 1;
+            for (const [a2, b2, c] of pairs) {
+                const p = proj[a2], q = proj[b2];
+                const depth = Math.min(p.k, q.k);
+                ctx.strokeStyle = `hsla(${hues[0]}, 70%, 45%, ${(0.22 * c * depth).toFixed(3)})`;
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(q.x, q.y);
+                ctx.stroke();
             }
-            draw();
+            pts.forEach((p, k) => {
+                const q = proj[k];
+                ctx.fillStyle = `hsla(${p.warm ? hues[1] : hues[0]}, 80%, 50%, ${(0.35 + 0.5 * (q.k - 0.7)).toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(q.x, q.y, p.r * q.k, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        };
+        const frame = (now) => {
+            draw(now);
             raf = running ? requestAnimationFrame(frame) : 0;
         };
         const update = () => {
@@ -809,17 +837,22 @@
         };
         readHues();
         size();
-        draw();
+        draw(performance.now());
         new MutationObserver(() => {
             readHues();
-            draw();
+            draw(performance.now());
         }).observe(root, { attributes: true, attributeFilter: ["data-palette"] });
+        const heroEl = byId("top");
+        heroEl?.addEventListener("pointermove", (e) => {
+            aimX = e.clientX / window.innerWidth - 0.5;
+            aimY = e.clientY / window.innerHeight - 0.5;
+        });
         let resizeTimer = 0;
         window.addEventListener("resize", () => {
             window.clearTimeout(resizeTimer);
             resizeTimer = window.setTimeout(() => {
                 size();
-                draw();
+                draw(performance.now());
             }, 150);
         });
         document.addEventListener("visibilitychange", update);
@@ -829,4 +862,49 @@
         });
         heroWatch.observe(canvas);
     }
+    // ---- decoding headings: section titles resolve from random characters (a classic text effect) ----
+    // How it works: every 30 ms each letter shows a random glyph until its turn comes; letters lock
+    // in from left to right. The real title is kept in aria-label so screen readers never hear noise.
+    const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+<>/";
+    const decode = (el) => {
+        if (!motion || el.dataset["decoding"])
+            return;
+        const text = el.dataset["text"] ?? el.textContent ?? "";
+        el.dataset["text"] = text;
+        el.setAttribute("aria-label", text);
+        el.dataset["decoding"] = "1";
+        const start = performance.now(), dur = 650;
+        const tick = () => {
+            const p = Math.min(1, (performance.now() - start) / dur);
+            const lock = Math.floor(p * text.length);
+            let out = "";
+            for (let k = 0; k < text.length; k++) {
+                const ch = text[k];
+                out += k < lock || ch === " " ? ch : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+            }
+            el.textContent = out;
+            if (p < 1)
+                window.setTimeout(tick, 30);
+            else {
+                el.textContent = text;
+                delete el.dataset["decoding"];
+            }
+        };
+        tick();
+    };
+    const headings = Array.from(document.querySelectorAll("main section h2"));
+    const headWatch = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+            if (entry.isIntersecting) {
+                decode(entry.target);
+                headWatch.unobserve(entry.target);
+            }
+        }
+    }, { threshold: 0.6 });
+    headings.forEach((h2) => headWatch.observe(h2));
+    document.addEventListener("station-change", (e) => {
+        const h2 = e.detail.querySelector("h2");
+        if (h2)
+            decode(h2);
+    });
 }
