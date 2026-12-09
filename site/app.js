@@ -10,6 +10,16 @@
     const year = byId("year");
     if (year)
         year.textContent = String(new Date().getFullYear());
+    // local time in Austin, shown in the nav
+    const clock = byId("clock");
+    if (clock) {
+        const fmt = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", minute: "2-digit" });
+        const tickClock = () => {
+            clock.textContent = fmt.format(new Date());
+        };
+        tickClock();
+        window.setInterval(tickClock, 30000);
+    }
     // ---- nav: background once scrolled, mobile menu, scroll progress, back-to-top ----
     const nav = byId("nav");
     const menu = byId("menu");
@@ -141,6 +151,9 @@
                 if (panel)
                     panel.hidden = !on;
             }
+            const n = byId("exp-n");
+            if (n)
+                n.textContent = String(tabs.indexOf(tab) + 1).padStart(2, "0");
             if (focus)
                 tab.focus();
         };
@@ -676,7 +689,7 @@
     }
     // ---- depth on hover: cards lift toward you in 3D (mouse and pen only) ----
     if (motion && finePointer) {
-        document.querySelectorAll(".focus li, .skills > div, .cert, .degree, .stats li, .principles li").forEach((card) => {
+        document.querySelectorAll(".skills > div, .cert, .degree, .stats li, .principles li").forEach((card) => {
             card.classList.add("depth");
             card.addEventListener("pointermove", (e) => {
                 const r = card.getBoundingClientRect();

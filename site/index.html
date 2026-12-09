@@ -45,6 +45,7 @@
       <a href="#education">Education</a>
       <a class="nav-cta" href="#contact">Contact</a>
     </nav>
+    <p class="clock" aria-label="Local time in Austin"><span>Austin</span> <time id="clock">--:--</time></p>
     <button class="view-btn" id="view-btn" type="button" aria-pressed="false" hidden>Flat view</button>
   </header>
 
@@ -70,7 +71,8 @@
           </ul>
         </figure>
         <div class="hero-left">
-          <p class="kicker reveal">Software Engineer · Amazon</p>
+          <p class="badge reveal"><span class="pulse" aria-hidden="true"></span>Software Engineer at Amazon</p>
+          <p class="hello reveal" aria-hidden="true">Hi, I'm</p>
           <h1 id="hero-title" class="reveal">Sai Thanush</h1>
           <p class="hero-role reveal">
             <span class="sr">Software engineer working across services, data, cloud and delivery.</span>
@@ -120,24 +122,25 @@
           <p class="reveal">Today I'm a software engineer at Amazon on an AWS infrastructure team. Before that I
             designed AWS solutions at Goldman Sachs and moved enterprise applications to Azure at Coforge.</p>
         </div>
-        <ul class="focus">
-          <li class="glass reveal">
-            <h3>Services and APIs</h3>
-            <p>REST and event-driven services in Java, Python and TypeScript, with validation, auth and clear errors.</p>
+        <ul class="focus doors">
+          <li class="door-frame reveal" tabindex="0">
+            <div class="door-back"><p>REST and event-driven services in Java, Python and TypeScript, with validation, auth and clear errors.</p></div>
+            <div class="door"><h3>Services and APIs</h3><span class="knob" aria-hidden="true"></span></div>
           </li>
-          <li class="glass reveal">
-            <h3>Data</h3>
-            <p>Relational and key-value models on PostgreSQL, RDS and DynamoDB, with migrations and safe concurrency.</p>
+          <li class="door-frame reveal" tabindex="0">
+            <div class="door-back"><p>Relational and key-value models on PostgreSQL, RDS and DynamoDB, with migrations and safe concurrency.</p></div>
+            <div class="door"><h3>Data</h3><span class="knob" aria-hidden="true"></span></div>
           </li>
-          <li class="glass reveal">
-            <h3>Cloud and infrastructure</h3>
-            <p>AWS, Azure and GCP, defined in code with CDK, CloudFormation and Terraform, on containers or serverless.</p>
+          <li class="door-frame reveal" tabindex="0">
+            <div class="door-back"><p>AWS, Azure and GCP, defined in code with CDK, CloudFormation and Terraform, on containers or serverless.</p></div>
+            <div class="door"><h3>Cloud and infrastructure</h3><span class="knob" aria-hidden="true"></span></div>
           </li>
-          <li class="glass reveal">
-            <h3>Quality and delivery</h3>
-            <p>Unit, API, browser and load tests in CI, release automation, alarms, on-call and root-cause analysis.</p>
+          <li class="door-frame reveal" tabindex="0">
+            <div class="door-back"><p>Unit, API, browser and load tests in CI, release automation, alarms, on-call and root-cause analysis.</p></div>
+            <div class="door"><h3>Quality and delivery</h3><span class="knob" aria-hidden="true"></span></div>
           </li>
         </ul>
+        <p class="door-hint reveal" aria-hidden="true">Hover or tap a door to look inside</p>
       </div>
     </section>
 
@@ -165,10 +168,11 @@
       </div>
     </section>
 
-    <section class="band band-alt" id="experience" aria-labelledby="exp-title">
+    <section class="band band-dark" id="experience" aria-labelledby="exp-title">
       <div class="wrap">
         <h2 id="exp-title" class="reveal">Experience</h2>
         <div class="tabs reveal" id="exp-tabs">
+          <p class="exp-count" aria-hidden="true"><span id="exp-n">01</span> / 03</p>
           <div class="tablist" role="tablist" aria-label="Employers">
             <button type="button" role="tab" id="tab-amazon" aria-controls="panel-amazon" aria-selected="true">Amazon</button>
             <button type="button" role="tab" id="tab-gs" aria-controls="panel-gs" aria-selected="false" tabindex="-1">Goldman Sachs</button>

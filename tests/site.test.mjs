@@ -238,11 +238,17 @@ await test("skill playground: chips fall into the box and can be thrown", async 
   for (const c of chips) {
     assert.ok(c.left >= box.x - 1 && c.right <= box.x + box.width + 1, "chip stays inside the box");
   }
-  const chip = pg.locator("#pit span").first();
+  // grab a chip that nothing is resting on (the one whose centre is really on top)
+  const index = await pg.$$eval("#pit span", (els) => els.findIndex((e) => {
+    const r = e.getBoundingClientRect();
+    return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === e;
+  }));
+  assert.ok(index >= 0, "a chip can be grabbed");
+  const chip = pg.locator("#pit span").nth(index);
   const before = await chip.boundingBox();
-  await pg.mouse.move(before.x + 8, before.y + 8);
+  await pg.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
   await pg.mouse.down();
-  for (let i = 1; i <= 8; i++) await pg.mouse.move(before.x + 8 + i * 25, before.y - i * 10);
+  for (let i = 1; i <= 8; i++) await pg.mouse.move(before.x + before.width / 2 + i * 25, before.y + before.height / 2 - i * 10);
   await pg.mouse.up();
   const after = await chip.boundingBox();
   assert.ok(Math.abs(after.x - before.x) > 40, "dragging moves the chip");
