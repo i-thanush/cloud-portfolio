@@ -258,6 +258,182 @@
     });
   }
 
+  // ---- ink trail: blobs dropped along the pointer path that spread and fade ----
+  // How it works: every pointer move adds blobs spaced a few pixels apart along the path,
+  // so fast moves don't leave gaps. Each frame, every blob grows a little and loses opacity;
+  // the CSS blur and multiply blend make overlapping blobs read as one stroke of ink.
+  const ink = byId<HTMLCanvasElement>("ink");
+  const inkCtx = ink?.getContext("2d") ?? null;
+  const inkHero = byId("top");
+  if (ink && inkCtx && inkHero && motion && finePointer) {
+    interface Blob { x: number; y: number; r: number; life: number }
+    let blobs: Blob[] = [];
+    let last: { x: number; y: number } | null = null;
+    let inkLoop = 0;
+    let inkRgb = "15 118 110";
+    const sizeInk = (): void => {
+      const r = ink.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      ink.width = Math.round(r.width * dpr);
+      ink.height = Math.round(r.height * dpr);
+      inkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      inkRgb = getComputedStyle(root).getPropertyValue("--acc-rgb").trim() || inkRgb;
+    };
+    const drawInk = (): void => {
+      inkCtx.clearRect(0, 0, ink.width, ink.height);
+      for (const b of blobs) {
+        b.life -= 0.016;
+        b.r += 0.35;
+        const g = inkCtx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+        g.addColorStop(0, `rgb(${inkRgb} / ${(0.28 * b.life).toFixed(3)})`);
+        g.addColorStop(1, `rgb(${inkRgb} / 0)`);
+        inkCtx.fillStyle = g;
+        inkCtx.beginPath();
+        inkCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        inkCtx.fill();
+      }
+      blobs = blobs.filter((b) => b.life > 0);
+      inkLoop = blobs.length ? requestAnimationFrame(drawInk) : 0;
+    };
+    sizeInk();
+    window.addEventListener("resize", sizeInk);
+    inkHero.addEventListener("pointermove", (e) => {
+      const r = ink.getBoundingClientRect();
+      const p = { x: e.clientX - r.left, y: e.clientY - r.top };
+      const from = last ?? p;
+      const dist = Math.hypot(p.x - from.x, p.y - from.y);
+      const steps = Math.max(1, Math.ceil(dist / 6));
+      const radius = Math.min(46, 16 + dist * 0.6); // faster strokes are wider
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        blobs.push({ x: from.x + (p.x - from.x) * t, y: from.y + (p.y - from.y) * t, r: radius, life: 1 });
+      }
+      if (blobs.length > 400) blobs = blobs.slice(-400); // cap work per frame
+      last = p;
+      if (!inkLoop) inkLoop = requestAnimationFrame(drawInk);
+    });
+    inkHero.addEventListener("pointerleave", () => {
+      last = null;
+    });
+  }
+
+  // ---- skill playground: chips with gravity that can be grabbed and thrown ----
+  // How it works: each chip is a box with a position and velocity. Every frame applies gravity,
+  // moves the boxes, bounces them off the walls, and pushes overlapping boxes apart along the
+  // axis where they overlap least. A grabbed chip follows the pointer; on release it keeps the
+  // pointer's last velocity. The loop sleeps once everything is still.
+  const pit = byId("pit");
+  if (pit && motion) {
+    interface Body { el: HTMLElement; x: number; y: number; vx: number; vy: number; w: number; h: number; held: boolean }
+    const els = Array.from(pit.querySelectorAll<HTMLElement>("span"));
+    let bodies: Body[] = [];
+    let W = 0, H = 0, pitLoop = 0, pitVisible = false;
+    const G = 0.45, BOUNCE = 0.35, FRICTION = 0.985;
+    const start = (): void => {
+      pit.classList.add("live");
+      W = pit.clientWidth;
+      H = pit.clientHeight;
+      bodies = els.map((el, i) => {
+        const w = el.offsetWidth, h = el.offsetHeight;
+        return {
+          el, w, h, held: false,
+          x: Math.random() * Math.max(1, W - w),
+          y: -h * (1 + i * 0.6), // drop in one after another
+          vx: (Math.random() - 0.5) * 2, vy: 0,
+        };
+      });
+    };
+    const step = (): void => {
+      let moving = false;
+      for (const b of bodies) {
+        if (b.held) { moving = true; continue; }
+        b.vy += G;
+        b.vx *= FRICTION;
+        b.x += b.vx;
+        b.y += b.vy;
+        if (b.x < 0) { b.x = 0; b.vx = -b.vx * BOUNCE; }
+        if (b.x + b.w > W) { b.x = W - b.w; b.vx = -b.vx * BOUNCE; }
+        if (b.y + b.h > H) { b.y = H - b.h; b.vy = -b.vy * BOUNCE; b.vx *= 0.9; }
+        if (Math.abs(b.vx) + Math.abs(b.vy) > 0.15) moving = true;
+      }
+      for (let i = 0; i < bodies.length; i++) {
+        for (let j = i + 1; j < bodies.length; j++) {
+          const a = bodies[i]!, b = bodies[j]!;
+          const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+          const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+          if (ox <= 0 || oy <= 0) continue;
+          const am = a.held ? 0 : 1, bm = b.held ? 0 : 1; // a held chip doesn't get pushed
+          const total = am + bm || 1;
+          if (ox < oy) {
+            const dir = a.x < b.x ? -1 : 1;
+            a.x += (dir * ox * am) / total;
+            b.x -= (dir * ox * bm) / total;
+            const avg = (a.vx + b.vx) / 2;
+            if (am) a.vx = avg;
+            if (bm) b.vx = avg;
+          } else {
+            const dir = a.y < b.y ? -1 : 1;
+            a.y += (dir * oy * am) / total;
+            b.y -= (dir * oy * bm) / total;
+            if (am) a.vy *= BOUNCE;
+            if (bm) b.vy *= BOUNCE;
+          }
+        }
+      }
+      for (const b of bodies) b.el.style.transform = `translate(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px)`;
+      pitLoop = moving ? requestAnimationFrame(step) : 0; // sleep once everything is still
+    };
+    const wake = (): void => {
+      if (!pitLoop) pitLoop = requestAnimationFrame(step);
+    };
+    let started = false;
+    const watch = new IntersectionObserver(([entry]) => {
+      pitVisible = entry?.isIntersecting ?? false;
+      if (pitVisible && !started) { started = true; start(); }
+      if (pitVisible) wake();
+    }, { threshold: 0.3 });
+    watch.observe(pit);
+    window.addEventListener("resize", () => {
+      if (!started) return;
+      W = pit.clientWidth;
+      H = pit.clientHeight;
+      wake();
+    });
+    pit.addEventListener("pointerdown", (e) => {
+      const el = (e.target as Element).closest<HTMLElement>("span");
+      const b = bodies.find((x) => x.el === el);
+      if (!el || !b) return;
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      b.held = true;
+      el.classList.add("held");
+      const r = pit.getBoundingClientRect();
+      const dx = e.clientX - r.left - b.x, dy = e.clientY - r.top - b.y;
+      let px = e.clientX, py = e.clientY;
+      const move = (m: PointerEvent): void => {
+        b.vx = m.clientX - px;
+        b.vy = m.clientY - py;
+        px = m.clientX;
+        py = m.clientY;
+        b.x = Math.min(Math.max(0, m.clientX - r.left - dx), W - b.w);
+        b.y = Math.min(Math.max(0, m.clientY - r.top - dy), H - b.h);
+        wake();
+      };
+      const up = (): void => {
+        b.held = false;
+        el.classList.remove("held");
+        el.removeEventListener("pointermove", move);
+        el.removeEventListener("pointerup", up);
+        el.removeEventListener("pointercancel", up);
+        wake();
+      };
+      el.addEventListener("pointermove", move);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
+      wake();
+    });
+  }
+
   // ---- drifting embers behind the hero; paused when hidden or off screen ----
   const canvas = byId<HTMLCanvasElement>("embers");
   const ctx = canvas?.getContext("2d") ?? null;

@@ -32,7 +32,7 @@
 }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 76px; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: var(--fs-m)/1.6 var(--font); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background-color: var(--bg); background-image: radial-gradient(rgb(var(--fg-rgb) / .07) 1px, transparent 1.2px); background-size: 22px 22px; color: var(--ink); font: var(--fs-m)/1.6 var(--font); overflow-x: clip; -webkit-font-smoothing: antialiased; }
 img { max-width: 100%; display: block; }
 a { color: inherit; }
 h1, h2, h3 { line-height: 1.08; text-wrap: balance; margin: 0; }
@@ -273,6 +273,34 @@ code { font-size: .92em; color: var(--tag-ink); }
 .earlier { margin: var(--s4) 0 0; color: var(--muted); font-size: var(--fs-s); }
 .earlier strong { color: var(--ink); }
 @media (max-width: 860px) { .edu, .certs { grid-template-columns: 1fr; } }
+
+/* dark chapters: the same tokens, re-pointed for a deep teal ground */
+.band-dark {
+  --bg-rgb: 8 30 28; --bg2-rgb: 12 40 37; --fg-rgb: 255 255 255; --acc2-rgb: 94 234 212;
+  --ink: #eefaf8; --ink-2: #cfe7e3; --muted: #9dbab5; --tag-ink: #ccfbf1; --stat-a: #ffffff; --stat-b: #5eead4;
+  --sink: rgb(0 0 0 / .25);
+  --bg: rgb(var(--bg-rgb)); --bg-2: rgb(var(--bg2-rgb));
+  --line: rgb(var(--fg-rgb) / .1); --line-2: rgb(var(--fg-rgb) / .2);
+  --red-2: rgb(var(--acc2-rgb)); --red-soft: rgb(var(--acc2-rgb) / .12);
+  --glass-1: rgb(var(--fg-rgb) / .07); --glass-2: rgb(var(--fg-rgb) / .02);
+  color: var(--ink);
+  background-image: radial-gradient(rgb(var(--fg-rgb) / .06) 1px, transparent 1.2px), linear-gradient(var(--bg), var(--bg));
+  background-size: 22px 22px, auto;
+}
+.band-dark .tags li, .band-dark .chips li { border-color: rgb(var(--acc2-rgb) / .3); }
+.band-dark .d-hot rect { fill: rgb(var(--acc2-rgb) / .14); }
+
+/* ink trail: soft teal ink that follows the pointer across the hero */
+.ink { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; mix-blend-mode: multiply; filter: blur(6px); }
+
+/* skill playground: a box of chips with gravity; a plain wrapped list without the script */
+.pit { position: relative; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; min-height: 120px; margin: 0 0 var(--s4); padding: var(--s4); border: 1px dashed var(--line-2); border-radius: var(--r-l); background: rgb(var(--fg-rgb) / .015); overflow: hidden; }
+.pit span { padding: 8px 16px; border-radius: var(--r-pill); background: var(--bg); border: 1px solid rgb(var(--acc-rgb) / .35); color: var(--tag-ink); font-size: var(--fs-s); font-weight: 600; white-space: nowrap; box-shadow: 0 6px 16px -10px rgb(var(--acc-rgb) / .6); user-select: none; }
+.pit-hint { display: none; position: absolute; top: 12px; right: 16px; margin: 0; color: var(--muted); font-size: var(--fs-xs); }
+.pit.live { display: block; height: clamp(240px, 32vw, 300px); touch-action: pan-y; }
+.pit.live .pit-hint { display: block; }
+.pit.live span { position: absolute; left: 0; top: 0; cursor: grab; touch-action: none; will-change: transform; }
+.pit.live span.held { cursor: grabbing; border-color: var(--red); box-shadow: 0 14px 30px -12px rgb(var(--acc-rgb) / .8); }
 
 /* contact, footer, back to top */
 .band-contact { text-align: center; background: radial-gradient(60% 80% at 50% 100%, rgb(var(--acc-rgb) / .25), transparent 70%), var(--bg); }

@@ -213,6 +213,38 @@ await test("certifications link to their Credly verification pages", async () =>
   for (const href of hrefs) assert.match(href, /^https:\/\/www\.credly\.com\/badges\/[0-9a-f-]{36}$/);
 });
 
+await test("skill playground: chips fall into the box and can be thrown", async () => {
+  const pg = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await pg.goto(base);
+  await pg.locator("#pit").scrollIntoViewIfNeeded();
+  await pg.locator("#pit.live").waitFor();
+  await pg.waitForTimeout(2500);
+  const box = await pg.locator("#pit").boundingBox();
+  const chips = await pg.$$eval("#pit span", (els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+  for (const c of chips) {
+    assert.ok(c.left >= box.x - 1 && c.right <= box.x + box.width + 1, "chip stays inside the box");
+  }
+  const chip = pg.locator("#pit span").first();
+  const before = await chip.boundingBox();
+  await pg.mouse.move(before.x + 8, before.y + 8);
+  await pg.mouse.down();
+  for (let i = 1; i <= 8; i++) await pg.mouse.move(before.x + 8 + i * 25, before.y - i * 10);
+  await pg.mouse.up();
+  const after = await chip.boundingBox();
+  assert.ok(Math.abs(after.x - before.x) > 40, "dragging moves the chip");
+  await pg.close();
+});
+
+await test("with reduced motion the skill playground is a plain list", async () => {
+  const calm = await browser.newPage({ reducedMotion: "reduce" });
+  await calm.goto(base);
+  await calm.locator("#pit").scrollIntoViewIfNeeded();
+  await calm.waitForTimeout(500);
+  assert.equal(await calm.locator("#pit.live").count(), 0);
+  assert.equal(await calm.locator("#pit span").first().isVisible(), true);
+  await calm.close();
+});
+
 await test("unknown pages return the 404 page", async () => {
   const res = await page.goto(`${base}/does-not-exist`);
   assert.equal(res.status(), 404);
