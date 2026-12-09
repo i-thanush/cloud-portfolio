@@ -1,29 +1,29 @@
 /*
   VOICE   confident, cinematic, precise: an engineer's portfolio shot like a film title
-  IDEA    an editorial page broken by deep-teal chapters; see DESIGN.md
-  PICTURE the portrait cut into a shard with a teal rim over a quiet 3D point network
-  COLOUR  white page, deep teal accent, near-black text, one light aqua for glow
+  IDEA    an editorial page broken by cobalt chapters; see DESIGN.md
+  PICTURE the portrait cut into a shard with a cobalt rim over a quiet 3D point network
+  COLOUR  white page, cobalt #0002CC, obsidian text #01000C, crimson #BF032F accent
   LAYOUT  full-bleed hero, ticker band, then calm sections capped at 1180px
 
   Design tokens first: every size, space, radius and colour below comes from this list.
 */
 :root {
   color-scheme: light;
-  /* colour: raw tokens (teal on white); everything below derives from these */
-  --bg-rgb: 255 255 255; --bg2-rgb: 245 248 248; --fg-rgb: 24 24 27;
-  --acc-rgb: 15 118 110; --acc2-rgb: 17 94 89; --warm-rgb: 45 212 191;
-  --ink: #18181b; --ink-2: #3f3f46; --muted: #5f6268; --acc-deep: #134e4a; --on-acc: #fff;
-  --tag-ink: #115e59; --stat-a: #0f766e; --stat-b: #2dd4bf; --sink: rgb(24 24 27 / .03);
-  --e1: 174; --e2: 185; --ink-blend: multiply;
-  /* dark chapters per palette */
-  --dk-bg: 8 30 28; --dk-bg2: 12 40 37; --dk-acc2: 94 234 212; --dk-stat-b: #5eead4; --dk-tag: #ccfbf1;
+  /* colour: raw tokens (cobalt, obsidian and crimson on white); everything below derives from these */
+  --bg-rgb: 255 255 255; --bg2-rgb: 243 244 255; --fg-rgb: 1 0 12;
+  --acc-rgb: 0 2 204; --acc2-rgb: 0 2 170; --warm-rgb: 191 3 47;
+  --ink: #01000c; --ink-2: #24233a; --muted: #55546b; --acc-deep: #000168; --on-acc: #fff;
+  --tag-ink: #0002aa; --stat-a: #0002cc; --stat-b: #bf032f; --sink: rgb(1 0 12 / .03);
+  --e1: 239; --e2: 346; --ink-blend: multiply;
+  /* dark chapters are solid cobalt */
+  --dk-bg: 0 2 204; --dk-bg2: 0 2 170; --dk-acc2: 255 138 156; --dk-stat-b: #ff8a9c; --dk-tag: #ffffff;
   --bg: rgb(var(--bg-rgb)); --bg-2: rgb(var(--bg2-rgb));
   --line: rgb(var(--fg-rgb) / .09); --line-2: rgb(var(--fg-rgb) / .18);
   --red: rgb(var(--acc-rgb)); --red-2: rgb(var(--acc2-rgb)); --red-soft: rgb(var(--acc-rgb) / .12); --ember: rgb(var(--warm-rgb));
   --glass-1: rgb(var(--fg-rgb) / .07); --glass-2: rgb(var(--fg-rgb) / .02);
   /* type */
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --coral: #d9481f;
+  --coral: #bf032f;
   --font: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --fs-xs: 13px; --fs-s: 15px; --fs-m: 17px; --fs-l: 20px;
   --fs-h2: clamp(32px, 4.4vw, 50px); --fs-hero: clamp(52px, 7.5vw, 104px);
@@ -35,53 +35,6 @@
   --ease: cubic-bezier(.2, .7, .2, 1);
   --shadow-1: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -12px rgb(var(--acc-rgb) / .25);
   --shadow-2: 0 2px 4px rgb(0 0 0 / .04), 0 40px 100px -40px rgb(var(--acc-rgb) / .5);
-}
-/* palettes from the reference reels (preview); teal on white above is the default */
-:root[data-palette="cobalt"] {
-  --bg-rgb: 255 255 255; --bg2-rgb: 244 246 255; --fg-rgb: 15 18 40;
-  --acc-rgb: 0 2 204; --acc2-rgb: 0 2 170; --warm-rgb: 96 165 250;
-  --ink: #0f1228; --ink-2: #2f3354; --muted: #5a5f7d; --acc-deep: #00015e; --tag-ink: #0002aa;
-  --stat-a: #0002cc; --stat-b: #60a5fa; --sink: rgb(15 18 40 / .03); --e1: 238; --e2: 214; --coral: #d9481f;
-  --dk-bg: 4 6 40; --dk-bg2: 10 14 60; --dk-acc2: 147 197 253; --dk-stat-b: #93c5fd; --dk-tag: #dbeafe;
-}
-:root[data-palette="rednoir"] {
-  color-scheme: dark;
-  --bg-rgb: 10 8 8; --bg2-rgb: 20 14 14; --fg-rgb: 255 255 255;
-  --acc-rgb: 222 38 28; --acc2-rgb: 255 104 84; --warm-rgb: 255 140 90;
-  --ink: #f7f1f0; --ink-2: #e2d6d4; --muted: #b3a4a2; --acc-deep: #6b0d08; --tag-ink: #ffd2cc;
-  --stat-a: #ffffff; --stat-b: #ff8a7a; --sink: rgb(0 0 0 / .35); --e1: 6; --e2: 18; --coral: #ffb199; --ink-blend: screen;
-  --dk-bg: 30 7 6; --dk-bg2: 44 11 10; --dk-acc2: 255 128 108; --dk-stat-b: #ff8a7a; --dk-tag: #ffd2cc;
-}
-:root[data-palette="sage"] {
-  color-scheme: dark;
-  --bg-rgb: 18 19 17; --bg2-rgb: 26 28 25; --fg-rgb: 255 255 255;
-  --acc-rgb: 84 120 90; --acc2-rgb: 168 199 160; --warm-rgb: 214 178 108;
-  --ink: #f2f0ea; --ink-2: #dcd8cc; --muted: #a9a597; --acc-deep: #2e4232; --tag-ink: #d9e7d4;
-  --stat-a: #f2f0ea; --stat-b: #d6b26c; --sink: rgb(0 0 0 / .3); --e1: 120; --e2: 40; --coral: #d6b26c; --ink-blend: screen;
-  --dk-bg: 30 36 30; --dk-bg2: 38 46 38; --dk-acc2: 214 178 108; --dk-stat-b: #d6b26c; --dk-tag: #efe3c4;
-}
-/* the three combinations from the colour-mood reel */
-:root[data-palette="obsidian"] {
-  color-scheme: dark;
-  --bg-rgb: 8 8 8; --bg2-rgb: 18 19 20; --fg-rgb: 255 255 255;
-  --acc-rgb: 212 21 20; --acc2-rgb: 255 90 79; --warm-rgb: 192 198 202;
-  --ink: #f2f3f4; --ink-2: #d5d9dc; --muted: #9ca3a8; --acc-deep: #6d0a0a; --tag-ink: #ffd0cc;
-  --stat-a: #ffffff; --stat-b: #c0c6ca; --sink: rgb(0 0 0 / .35); --e1: 0; --e2: 205; --coral: #ff5a4f; --ink-blend: screen;
-  --dk-bg: 22 22 24; --dk-bg2: 30 31 33; --dk-acc2: 255 90 79; --dk-stat-b: #c0c6ca; --dk-tag: #e6e9eb;
-}
-:root[data-palette="cobaltcrimson"] {
-  --bg-rgb: 255 255 255; --bg2-rgb: 243 244 255; --fg-rgb: 1 0 12;
-  --acc-rgb: 0 2 204; --acc2-rgb: 0 2 170; --warm-rgb: 191 3 47;
-  --ink: #01000c; --ink-2: #24233a; --muted: #55546b; --acc-deep: #000168; --tag-ink: #0002aa;
-  --stat-a: #0002cc; --stat-b: #bf032f; --sink: rgb(1 0 12 / .03); --e1: 239; --e2: 346; --coral: #bf032f;
-  --dk-bg: 0 2 204; --dk-bg2: 0 2 170; --dk-acc2: 255 138 156; --dk-stat-b: #ff8a9c; --dk-tag: #ffffff;
-}
-:root[data-palette="steelcoral"] {
-  --bg-rgb: 233 236 239; --bg2-rgb: 222 226 231; --fg-rgb: 23 25 28;
-  --acc-rgb: 23 25 28; --acc2-rgb: 196 70 46; --warm-rgb: 249 104 82;
-  --ink: #17191c; --ink-2: #3a3f45; --muted: #575e66; --acc-deep: #000000; --tag-ink: #17191c;
-  --stat-a: #17191c; --stat-b: #f96852; --sink: rgb(23 25 28 / .04); --e1: 210; --e2: 8; --coral: #c4462e;
-  --dk-bg: 23 25 28; --dk-bg2: 32 35 39; --dk-acc2: 249 104 82; --dk-stat-b: #f96852; --dk-tag: #ffd6cc;
 }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 76px; }
@@ -341,7 +294,7 @@ code { font-size: .92em; color: var(--tag-ink); }
 /* dark chapters: the same tokens, re-pointed for a deep teal ground */
 .band-dark {
   --bg-rgb: var(--dk-bg); --bg2-rgb: var(--dk-bg2); --fg-rgb: 255 255 255; --acc2-rgb: var(--dk-acc2);
-  --ink: #eefaf8; --ink-2: #cfe7e3; --muted: #9dbab5; --tag-ink: var(--dk-tag); --stat-a: #ffffff; --stat-b: var(--dk-stat-b);
+  --ink: #ffffff; --ink-2: #e6e8ff; --muted: #c9ccff; --tag-ink: var(--dk-tag); --stat-a: #ffffff; --stat-b: var(--dk-stat-b);
   --sink: rgb(0 0 0 / .25);
   --bg: rgb(var(--bg-rgb)); --bg-2: rgb(var(--bg2-rgb));
   --line: rgb(var(--fg-rgb) / .1); --line-2: rgb(var(--fg-rgb) / .2);
@@ -472,3 +425,7 @@ code { font-size: .92em; color: var(--tag-ink); }
 .motion .reveal.in { opacity: 1; transform: none; }
 .motion:not(.ready) .reveal { animation: failsafe .4s ease 2.5s forwards; }
 @keyframes failsafe { to { opacity: 1; transform: none; } }
+
+/* inside cobalt chapters the active tab turns white so it stands out from the ground */
+.band-dark .tablist button[aria-selected="true"] { background: #fff; color: rgb(var(--acc-rgb)); }
+.band-dark .tablist { background: rgb(255 255 255 / .08); border-color: rgb(255 255 255 / .2); }
