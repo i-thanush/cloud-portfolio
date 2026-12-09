@@ -11,8 +11,10 @@
   <meta property="og:title" content="Sai Thanush – Software Engineer">
   <meta property="og:description" content="I build software end to end: services and APIs, data, the cloud it runs on, and the tests and pipelines that keep it healthy.">
   <meta property="og:url" content="__SITE_URL__/">
-  <meta property="og:image" content="__SITE_URL__/assets/sai-thanush.jpg">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="__SITE_URL__/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <script src="boot.js"></script>
@@ -52,7 +54,6 @@
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title">
       <canvas class="embers" id="embers" aria-hidden="true"></canvas>
-      <canvas class="ink" id="ink" aria-hidden="true"></canvas>
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="hero-inner">
         <figure class="stage reveal" id="stage">
@@ -65,13 +66,9 @@
                  alt="Portrait of Sai Thanush">
             <span class="shard-edge" aria-hidden="true"></span>
           </div>
-          <ul class="orbit" aria-hidden="true">
-            <li>Java</li><li>Python</li><li>TypeScript</li><li>AWS</li>
-            <li>PostgreSQL</li><li>Kubernetes</li><li>Terraform</li><li>CI/CD</li>
-          </ul>
         </figure>
         <div class="hero-left">
-          <p class="badge reveal"><span class="pulse" aria-hidden="true"></span>Software Engineer at Amazon · Austin, TX · ex-Goldman Sachs</p>
+          <p class="badge reveal"><span class="pulse" aria-hidden="true"></span>Software Engineer at Amazon<span class="badge-more"> · Austin, TX · ex-Goldman Sachs</span></p>
           <p class="hello reveal" aria-hidden="true">Hi, I'm</p>
           <h1 id="hero-title" class="reveal">Sai Thanush</h1>
           <p class="hero-role reveal">
@@ -96,21 +93,6 @@
       <a class="scroll-cue" href="#about" aria-label="Scroll to About"><span aria-hidden="true"></span></a>
     </section>
 
-    <div class="marquee">
-      <ul class="marquee-track">
-        <li>Java</li><li>Python</li><li>TypeScript</li><li>SQL</li><li>REST APIs</li><li>PostgreSQL</li>
-        <li>DynamoDB</li><li>AWS Lambda</li><li>ECS / Fargate</li><li>SQS</li><li>Step Functions</li>
-        <li>AWS CDK</li><li>Terraform</li><li>Docker</li><li>Kubernetes</li><li>GitHub Actions</li>
-        <li>Playwright</li><li>pytest</li><li>k6</li><li>Prometheus</li><li>Grafana</li><li>Azure</li><li>GCP</li>
-      </ul>
-      <ul class="marquee-track" aria-hidden="true">
-        <li>Java</li><li>Python</li><li>TypeScript</li><li>SQL</li><li>REST APIs</li><li>PostgreSQL</li>
-        <li>DynamoDB</li><li>AWS Lambda</li><li>ECS / Fargate</li><li>SQS</li><li>Step Functions</li>
-        <li>AWS CDK</li><li>Terraform</li><li>Docker</li><li>Kubernetes</li><li>GitHub Actions</li>
-        <li>Playwright</li><li>pytest</li><li>k6</li><li>Prometheus</li><li>Grafana</li><li>Azure</li><li>GCP</li>
-      </ul>
-    </div>
-
     <section class="band" id="about" aria-labelledby="about-title">
       <div class="wrap about">
         <div class="about-copy">
@@ -124,19 +106,19 @@
         <ul class="focus doors">
           <li class="door-frame reveal" tabindex="0">
             <div class="door-back"><p>REST and event-driven services in Java, Python and TypeScript, with validation, auth and clear errors.</p></div>
-            <div class="door"><h3>Services and APIs</h3><span class="knob" aria-hidden="true"></span></div>
+            <div class="door"><h3>Services and APIs</h3><p class="door-sum">Java · Python · TypeScript</p><span class="knob" aria-hidden="true"></span></div>
           </li>
           <li class="door-frame reveal" tabindex="0">
             <div class="door-back"><p>Relational and key-value models on PostgreSQL, RDS and DynamoDB, with migrations and safe concurrency.</p></div>
-            <div class="door"><h3>Data</h3><span class="knob" aria-hidden="true"></span></div>
+            <div class="door"><h3>Data</h3><p class="door-sum">PostgreSQL · DynamoDB · RDS</p><span class="knob" aria-hidden="true"></span></div>
           </li>
           <li class="door-frame reveal" tabindex="0">
             <div class="door-back"><p>AWS, Azure and GCP, defined in code with CDK, CloudFormation and Terraform, on containers or serverless.</p></div>
-            <div class="door"><h3>Cloud and infrastructure</h3><span class="knob" aria-hidden="true"></span></div>
+            <div class="door"><h3>Cloud and infrastructure</h3><p class="door-sum">AWS · Azure · GCP, as code</p><span class="knob" aria-hidden="true"></span></div>
           </li>
           <li class="door-frame reveal" tabindex="0">
             <div class="door-back"><p>Unit, API, browser and load tests in CI, release automation, alarms, on-call and root-cause analysis.</p></div>
-            <div class="door"><h3>Quality and delivery</h3><span class="knob" aria-hidden="true"></span></div>
+            <div class="door"><h3>Quality and delivery</h3><p class="door-sum">Tests · CI/CD · on-call</p><span class="knob" aria-hidden="true"></span></div>
           </li>
         </ul>
         <p class="door-hint reveal" aria-hidden="true">Hover or tap a door to look inside</p>
@@ -262,7 +244,7 @@
               behind CloudFront and deployed by GitHub Actions with short-lived credentials.</p>
             <dl class="proof">
               <div><dt>Long-lived AWS keys</dt><dd>0</dd></div>
-              <div><dt>Browser tests per run</dt><dd>32</dd></div>
+              <div><dt>Browser tests per run</dt><dd>35</dd></div>
               <div><dt>Runtime libraries</dt><dd>0</dd></div>
             </dl>
             <details class="accordion">
@@ -375,13 +357,6 @@
     </section>
 
     <section class="band band-contact" id="contact" aria-labelledby="contact-title">
-      <svg class="paths" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M-50 320 C 200 180, 400 380, 650 240 S 1050 120, 1250 260"/>
-        <path d="M-50 280 C 220 120, 420 340, 660 200 S 1060 80, 1250 220"/>
-        <path d="M-50 360 C 180 240, 380 420, 640 290 S 1040 170, 1250 300"/>
-        <path d="M-50 240 C 240 80, 440 300, 670 160 S 1070 40, 1250 180"/>
-        <path d="M-50 390 C 160 290, 360 440, 630 330 S 1030 220, 1250 340"/>
-      </svg>
       <div class="wrap contact reveal">
         <h2 id="contact-title">Let's build something</h2>
         <p>Open to conversations about software engineering roles, from services and data to cloud and delivery.</p>

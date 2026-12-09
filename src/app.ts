@@ -253,65 +253,6 @@
     });
   }
 
-  // ---- ink trail: blobs dropped along the pointer path that spread and fade ----
-  // How it works: every pointer move adds blobs spaced a few pixels apart along the path,
-  // so fast moves don't leave gaps. Each frame, every blob grows a little and loses opacity;
-  // the CSS blur and multiply blend make overlapping blobs read as one stroke of ink.
-  const ink = byId<HTMLCanvasElement>("ink");
-  const inkCtx = ink?.getContext("2d") ?? null;
-  const inkHero = byId("top");
-  if (ink && inkCtx && inkHero && motion && finePointer) {
-    interface Blob { x: number; y: number; r: number; life: number }
-    let blobs: Blob[] = [];
-    let last: { x: number; y: number } | null = null;
-    let inkLoop = 0;
-    let inkRgb = "15 118 110";
-    const sizeInk = (): void => {
-      const r = ink.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      ink.width = Math.round(r.width * dpr);
-      ink.height = Math.round(r.height * dpr);
-      inkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      inkRgb = getComputedStyle(root).getPropertyValue("--acc-rgb").trim() || inkRgb;
-    };
-    const drawInk = (): void => {
-      inkCtx.clearRect(0, 0, ink.width, ink.height);
-      for (const b of blobs) {
-        b.life -= 0.016;
-        b.r += 0.35;
-        const g = inkCtx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
-        g.addColorStop(0, `rgb(${inkRgb} / ${(0.28 * b.life).toFixed(3)})`);
-        g.addColorStop(1, `rgb(${inkRgb} / 0)`);
-        inkCtx.fillStyle = g;
-        inkCtx.beginPath();
-        inkCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        inkCtx.fill();
-      }
-      blobs = blobs.filter((b) => b.life > 0);
-      inkLoop = blobs.length ? requestAnimationFrame(drawInk) : 0;
-    };
-    sizeInk();
-    window.addEventListener("resize", sizeInk);
-    inkHero.addEventListener("pointermove", (e) => {
-      const r = ink.getBoundingClientRect();
-      const p = { x: e.clientX - r.left, y: e.clientY - r.top };
-      const from = last ?? p;
-      const dist = Math.hypot(p.x - from.x, p.y - from.y);
-      const steps = Math.max(1, Math.ceil(dist / 6));
-      const radius = Math.min(46, 16 + dist * 0.6); // faster strokes are wider
-      for (let i = 1; i <= steps; i++) {
-        const t = i / steps;
-        blobs.push({ x: from.x + (p.x - from.x) * t, y: from.y + (p.y - from.y) * t, r: radius, life: 1 });
-      }
-      if (blobs.length > 400) blobs = blobs.slice(-400); // cap work per frame
-      last = p;
-      if (!inkLoop) inkLoop = requestAnimationFrame(drawInk);
-    });
-    inkHero.addEventListener("pointerleave", () => {
-      last = null;
-    });
-  }
-
   // ---- skill playground: chips with gravity that can be grabbed and thrown ----
   // How it works: each chip is a box with a position and velocity. Every frame applies gravity,
   // moves the boxes, bounces them off the walls, and pushes overlapping boxes apart along the
@@ -671,6 +612,14 @@
     let sraf = 0;
     const shape = (): void => {
       sraf = 0;
+      if (certs.scrollWidth <= certs.clientWidth + 4) {
+        // wide screens show a grid: no angles, no "centre" card
+        cards.forEach((card) => {
+          card.style.transform = card.style.opacity = "";
+          card.classList.remove("is-center");
+        });
+        return;
+      }
       const box = certs.getBoundingClientRect();
       const mid = box.left + box.width / 2;
       let best = 0, bestD = Infinity;
@@ -830,46 +779,5 @@
     heroWatch.observe(canvas);
   }
 
-  // ---- decoding headings: section titles resolve from random characters (a classic text effect) ----
-  // How it works: every 30 ms each letter shows a random glyph until its turn comes; letters lock
-  // in from left to right. The real title is kept in aria-label so screen readers never hear noise.
-  const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+<>/";
-  const decode = (el: HTMLElement): void => {
-    if (!motion || el.dataset["decoding"]) return;
-    const text = el.dataset["text"] ?? el.textContent ?? "";
-    el.dataset["text"] = text;
-    el.setAttribute("aria-label", text);
-    el.dataset["decoding"] = "1";
-    const start = performance.now(), dur = 650;
-    const tick = (): void => {
-      const p = Math.min(1, (performance.now() - start) / dur);
-      const lock = Math.floor(p * text.length);
-      let out = "";
-      for (let k = 0; k < text.length; k++) {
-        const ch = text[k]!;
-        out += k < lock || ch === " " ? ch : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-      }
-      el.textContent = out;
-      if (p < 1) window.setTimeout(tick, 30);
-      else {
-        el.textContent = text;
-        delete el.dataset["decoding"];
-      }
-    };
-    tick();
-  };
-  const headings = Array.from(document.querySelectorAll<HTMLElement>("main section h2"));
-  const headWatch = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) {
-        decode(entry.target as HTMLElement);
-        headWatch.unobserve(entry.target);
-      }
-    }
-  }, { threshold: 0.6 });
-  headings.forEach((h2) => headWatch.observe(h2));
-  document.addEventListener("station-change", (e) => {
-    const h2 = (e as CustomEvent<HTMLElement>).detail.querySelector<HTMLElement>("h2");
-    if (h2) decode(h2);
-  });
+
 }

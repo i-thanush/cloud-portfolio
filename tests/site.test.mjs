@@ -322,8 +322,17 @@ await test("3D journey stays off on phones and with reduced motion", async () =>
   await calm.close();
 });
 
-await test("certification slider: buttons and arrow keys move one card at a time", async () => {
-  const sl = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+await test("certifications: a grid on desktop", async () => {
+  const wide = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await wide.goto(base);
+  assert.equal(await wide.locator(".slider-nav").isVisible(), false);
+  const tops = await wide.$$eval("#certs .cert", (cs) => cs.map((c) => Math.round(c.getBoundingClientRect().top)));
+  assert.equal(new Set(tops).size, 2, "four cards in two rows");
+  await wide.close();
+});
+
+await test("certification slider on phones: buttons and arrow keys move one card at a time", async () => {
+  const sl = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await sl.goto(base);
   await sl.locator("#certs").scrollIntoViewIfNeeded();
   const center = () => sl.$$eval("#certs .cert", (cs) => cs.findIndex((c) => c.classList.contains("is-center")));
@@ -335,6 +344,16 @@ await test("certification slider: buttons and arrow keys move one card at a time
   await sl.keyboard.press("ArrowRight");
   await sl.waitForFunction(() => document.querySelectorAll("#certs .cert")[2].classList.contains("is-center"));
   await sl.close();
+});
+
+await test("door faces show a summary without any interaction", async () => {
+  const sums = await page.locator(".door .door-sum").allInnerTexts();
+  assert.equal(sums.length, 4);
+  for (const s of sums) assert.ok(s.trim().length > 5);
+});
+
+await test("each technology list appears at most twice (cards and playground)", async () => {
+  assert.equal(await page.locator(".orbit, .marquee").count(), 0);
 });
 
 await test("unknown pages return the 404 page", async () => {
