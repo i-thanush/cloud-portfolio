@@ -17,6 +17,7 @@
   --e1: 239; --e2: 346; --ink-blend: multiply;
   /* dark chapters are solid cobalt */
   --dk-bg: 0 2 204; --dk-bg2: 0 2 170; --dk-acc2: 255 138 156; --dk-stat-b: #ff8a9c; --dk-tag: #ffffff;
+  --dk-ink: #ffffff; --dk-ink2: #e6e8ff; --dk-muted: #c9ccff;
   --bg: rgb(var(--bg-rgb)); --bg-2: rgb(var(--bg2-rgb));
   --line: rgb(var(--fg-rgb) / .09); --line-2: rgb(var(--fg-rgb) / .18);
   --red: rgb(var(--acc-rgb)); --red-2: rgb(var(--acc2-rgb)); --red-soft: rgb(var(--acc-rgb) / .12); --ember: rgb(var(--warm-rgb));
@@ -294,7 +295,7 @@ code { font-size: .92em; color: var(--tag-ink); }
 /* dark chapters: the same tokens, re-pointed for a deep teal ground */
 .band-dark {
   --bg-rgb: var(--dk-bg); --bg2-rgb: var(--dk-bg2); --fg-rgb: 255 255 255; --acc2-rgb: var(--dk-acc2);
-  --ink: #ffffff; --ink-2: #e6e8ff; --muted: #c9ccff; --tag-ink: var(--dk-tag); --stat-a: #ffffff; --stat-b: var(--dk-stat-b);
+  --ink: var(--dk-ink); --ink-2: var(--dk-ink2); --muted: var(--dk-muted); --tag-ink: var(--dk-tag); --stat-a: #ffffff; --stat-b: var(--dk-stat-b);
   --sink: rgb(0 0 0 / .25);
   --bg: rgb(var(--bg-rgb)); --bg-2: rgb(var(--bg2-rgb));
   --line: rgb(var(--fg-rgb) / .1); --line-2: rgb(var(--fg-rgb) / .2);
