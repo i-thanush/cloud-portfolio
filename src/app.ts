@@ -54,6 +54,7 @@
     const links = Array.from(menu.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
     const spy = new IntersectionObserver(
       (entries) => {
+        if (root.classList.contains("journey")) return; // the journey sets the active link itself
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           for (const a of links) {
@@ -114,42 +115,23 @@
   );
   document.querySelectorAll<HTMLElement>(".stat[data-count]").forEach((el) => counter.observe(el));
 
-  // ---- rotating role line ----
+  // ---- role card flips over to the next role (a rolodex in 3D) ----
   const typed = byId("typed");
-  const lines = [
-    "Services and APIs in Java, Python and TypeScript",
-    "Data models on PostgreSQL and DynamoDB",
-    "Cloud infrastructure on AWS, Azure and GCP",
-    "Tests, CI/CD and release automation",
-    "Monitoring, on-call and root-cause analysis",
-  ];
+  const roles = ["Software Engineer", "Backend Engineer", "Cloud Engineer", "API Designer", "Automation Engineer"];
   if (typed && motion) {
-    let line = 0;
-    let chars = lines[0]!.length;
-    let deleting = true;
-    const step = (): void => {
-      const current = lines[line]!;
-      if (deleting) {
-        chars -= 1;
-        typed.textContent = current.slice(0, Math.max(chars, 0));
-        if (chars <= 0) {
-          deleting = false;
-          line = (line + 1) % lines.length;
-        }
-        window.setTimeout(step, 26);
-        return;
-      }
-      chars += 1;
-      const next = lines[line]!;
-      typed.textContent = next.slice(0, chars);
-      if (chars >= next.length) {
-        deleting = true;
-        window.setTimeout(step, 2200);
-        return;
-      }
-      window.setTimeout(step, 46);
+    let n = 0;
+    const flip = (): void => {
+      typed.classList.remove("in");
+      typed.classList.add("out");
+      window.setTimeout(() => {
+        n = (n + 1) % roles.length;
+        typed.textContent = roles[n]!;
+        typed.classList.remove("out");
+        void typed.offsetWidth; // restart the animation
+        typed.classList.add("in");
+      }, 280);
     };
-    window.setTimeout(step, introDelay + 2400);
+    window.setTimeout(() => window.setInterval(flip, 2600), introDelay + 1200);
   }
 
   // ---- experience tabs (WAI-ARIA tabs pattern: arrows, Home, End) ----
@@ -408,15 +390,16 @@
       b.held = true;
       el.classList.add("held");
       const r = pit.getBoundingClientRect();
-      const dx = e.clientX - r.left - b.x, dy = e.clientY - r.top - b.y;
+      const k = r.width / pit.offsetWidth || 1; // the 3D journey may scale the panel
+      const dx = (e.clientX - r.left) / k - b.x, dy = (e.clientY - r.top) / k - b.y;
       let px = e.clientX, py = e.clientY;
       const move = (m: PointerEvent): void => {
-        b.vx = m.clientX - px;
-        b.vy = m.clientY - py;
+        b.vx = (m.clientX - px) / k;
+        b.vy = (m.clientY - py) / k;
         px = m.clientX;
         py = m.clientY;
-        b.x = Math.min(Math.max(0, m.clientX - r.left - dx), W - b.w);
-        b.y = Math.min(Math.max(0, m.clientY - r.top - dy), H - b.h);
+        b.x = Math.min(Math.max(0, (m.clientX - r.left) / k - dx), W - b.w);
+        b.y = Math.min(Math.max(0, (m.clientY - r.top) / k - dy), H - b.h);
         wake();
       };
       const up = (): void => {
@@ -431,6 +414,225 @@
       el.addEventListener("pointerup", up);
       el.addEventListener("pointercancel", up);
       wake();
+    });
+  }
+
+  // ---- 3D scroll journey: every section is a panel in one 3D space; scrolling flies the camera ----
+  // How it works: the sections are moved into a "world" element with transform-style: preserve-3d
+  // inside a perspective container. Each section (a "station") gets a fixed 3D position along a
+  // gently winding path. The page is given a tall scroll height; the scroll position is turned into
+  // a camera position between stations (holding still at each one for a moment, then easing on),
+  // and the world is moved the opposite way so the current station sits square in front of you.
+  const main = document.querySelector<HTMLElement>("main");
+  const viewBtn = byId<HTMLButtonElement>("view-btn");
+  const stationEls = Array.from(document.querySelectorAll<HTMLElement>("main > section"));
+  if (main && viewBtn && stationEls.length > 1 && motion) {
+    // the 3D scenery is built the first time the journey turns on, so the flat page stays untouched
+    const world = document.createElement("div");
+    world.className = "world";
+    const floor = document.createElement("div");
+    const shards: HTMLElement[] = [];
+    const dots = document.createElement("ol");
+    let built = false;
+    const build = (): void => {
+      if (built) return;
+      built = true;
+      main.prepend(world);
+      for (const el of Array.from(main.children)) if (el !== world) world.append(el);
+      floor.className = "floor";
+      floor.setAttribute("aria-hidden", "true");
+      world.prepend(floor);
+      for (let i = 0; i < 26; i++) {
+        const d = document.createElement("span");
+        d.className = "shard-fx";
+        d.setAttribute("aria-hidden", "true");
+        d.style.animationDelay = `${(-i * 1.7).toFixed(1)}s`;
+        world.append(d);
+        shards.push(d);
+      }
+      dots.className = "dots";
+      dots.setAttribute("aria-label", "Journey stations");
+      dots.innerHTML = stationEls
+        .map((el, i) => {
+          const label = el.querySelector("h1, h2")?.textContent?.trim() ?? `Station ${i + 1}`;
+          return `<li><a href="#${el.id}" aria-label="${label.replace(/"/g, "")}"></a></li>`;
+        })
+        .join("");
+      document.body.append(dots);
+      dotLinks.push(...Array.from(dots.querySelectorAll<HTMLAnchorElement>("a")));
+      stationEls.forEach((el) => el.classList.add("station"));
+    };
+    const dotLinks: HTMLAnchorElement[] = [];
+    const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('#menu a[href^="#"]'));
+
+    interface Pose { x: number; y: number; z: number; ry: number; s: number }
+    const GAP = 2300;
+    let poses: Pose[] = [];
+    let segLen = 1, active = -1, raf = 0, on = false;
+
+    const layout = (): void => {
+      const vw = window.innerWidth, vh = window.innerHeight;
+      poses = stationEls.map((el, i) => {
+        const hero = i === 0;
+        el.style.width = hero ? `${vw}px` : `${Math.min(1180, vw * 0.86)}px`;
+        el.style.height = hero ? `${vh}px` : "";
+        const w = el.offsetWidth, h = el.offsetHeight;
+        const s = hero ? 1 : Math.min(1, (vh * 0.84) / h, (vw * 0.9) / w);
+        const side = i === 0 ? 0 : i % 2 ? 1 : -1;
+        return { x: side * 520, y: Math.sin(i * 1.3) * 140, z: -i * GAP, ry: side * -16, s };
+      });
+      stationEls.forEach((el, i) => {
+        const p = poses[i]!;
+        el.style.transform = `translate(-50%, -50%) translate3d(${p.x}px, ${p.y}px, ${p.z}px) rotateY(${p.ry}deg) scale(${p.s.toFixed(3)})`;
+      });
+      const depth = stationEls.length * GAP + 3000;
+      floor.style.height = `${depth}px`;
+      floor.style.transform = `translate3d(0, ${Math.round(vh * 0.62)}px, 2000px) rotateX(90deg)`;
+      shards.forEach((d, i) => {
+        const z = -((i * 397) % (stationEls.length * GAP)) + 800;
+        const x = (i % 2 ? 1 : -1) * (820 + ((i * 733) % 700)); // keep clear of the panels
+        const y = ((i * 211) % 900) - 450;
+        d.style.transform = `translate3d(${x}px, ${y}px, ${z}px) rotateY(${(i * 37) % 360}deg)`;
+      });
+      segLen = Math.round(vh * 1.1);
+      document.body.style.height = `${(stationEls.length - 1) * segLen + vh}px`;
+    };
+
+    const ease = (t: number): number => t * t * (3 - 2 * t);
+    const camAt = (scroll: number): number => {
+      const p = Math.max(0, Math.min(stationEls.length - 1, scroll / segLen));
+      const i = Math.floor(p), f = p - i;
+      const HOLD = 0.35; // stay on each station for the first 35% of its scroll segment
+      return i + (f < HOLD ? 0 : ease((f - HOLD) / (1 - HOLD)));
+    };
+    const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+    const render = (): void => {
+      raf = 0;
+      const cam = camAt(window.scrollY);
+      const i = Math.min(Math.floor(cam), poses.length - 2), t = cam - i;
+      const a = poses[i]!, b = poses[i + 1] ?? a;
+      const x = lerp(a.x, b.x, t), y = lerp(a.y, b.y, t), z = lerp(a.z, b.z, t), ry = lerp(a.ry, b.ry, t);
+      // a little extra pull-back mid-flight makes the move feel like a camera, not a slide
+      const lift = Math.sin(t * Math.PI) * 500;
+      world.style.transform = `translate3d(0, 0, ${(-lift).toFixed(1)}px) rotateY(${(-ry).toFixed(2)}deg) translate3d(${(-x).toFixed(1)}px, ${(-y).toFixed(1)}px, ${(-z).toFixed(1)}px)`;
+      stationEls.forEach((el, k) => {
+        const rel = k - cam;
+        const o = rel < -0.6 ? 0 : rel < 0 ? 1 + rel / 0.6 : Math.max(0, 1 - rel * 0.45);
+        el.style.opacity = o.toFixed(3);
+        el.style.visibility = o < 0.02 ? "hidden" : "visible";
+      });
+      const now = Math.round(cam);
+      if (now !== active) {
+        active = now;
+        stationEls.forEach((el, k) => el.classList.toggle("station-active", k === active));
+        dotLinks.forEach((d, k) => (k === active ? d.setAttribute("aria-current", "step") : d.removeAttribute("aria-current")));
+        const id = stationEls[active]?.id;
+        for (const a2 of navLinks) {
+          const hit = a2.getAttribute("href") === `#${id}`;
+          a2.classList.toggle("active", hit);
+          if (hit) a2.setAttribute("aria-current", "true");
+          else a2.removeAttribute("aria-current");
+        }
+      }
+    };
+    const onScrollJ = (): void => {
+      if (on && !raf) raf = requestAnimationFrame(render);
+    };
+    const goTo = (index: number): void => {
+      window.scrollTo({ top: index * segLen, behavior: "smooth" });
+    };
+
+    const enable = (): void => {
+      on = true;
+      build();
+      root.classList.add("journey");
+      root.classList.remove("journey-pending");
+      document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
+      layout();
+      render();
+      viewBtn.textContent = "Flat view";
+      viewBtn.setAttribute("aria-pressed", "false");
+    };
+    const disable = (): void => {
+      on = false;
+      root.classList.remove("journey", "journey-pending");
+      document.body.style.height = "";
+      world.style.transform = "";
+      for (const el of stationEls) {
+        el.style.transform = el.style.opacity = el.style.visibility = el.style.width = el.style.height = "";
+        el.classList.remove("station-active");
+      }
+      viewBtn.textContent = "3D view";
+      viewBtn.setAttribute("aria-pressed", "true");
+    };
+    const roomy = (): boolean => window.innerWidth >= 1000 && window.innerHeight >= 600;
+    const prefersFlat = (): boolean => {
+      try {
+        return localStorage.getItem("portfolio-view") === "flat";
+      } catch {
+        return false;
+      }
+    };
+    const decide = (): void => {
+      viewBtn.hidden = !roomy();
+      if (roomy() && !prefersFlat()) {
+        if (!on) enable();
+        else { layout(); render(); }
+      } else if (on || root.classList.contains("journey-pending")) {
+        disable();
+      }
+    };
+    decide();
+    window.addEventListener("scroll", onScrollJ, { passive: true });
+    let rt = 0;
+    window.addEventListener("resize", () => {
+      window.clearTimeout(rt);
+      rt = window.setTimeout(decide, 150);
+    });
+    viewBtn.addEventListener("click", () => {
+      const toFlat = on;
+      try {
+        localStorage.setItem("portfolio-view", toFlat ? "flat" : "3d");
+      } catch { /* remembered for this page only */ }
+      const target = on ? stationEls[active] : null;
+      decide();
+      if (toFlat && target) target.scrollIntoView();
+      if (!toFlat) window.scrollTo(0, 0);
+    });
+    // in 3D, links to a section fly the camera there instead of jumping
+    document.addEventListener("click", (e) => {
+      if (!on) return;
+      const a2 = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!a2) return;
+      const target = document.querySelector(a2.getAttribute("href") ?? "");
+      const index = stationEls.findIndex((el) => el === target || (target !== null && el.contains(target)));
+      if (index < 0) return;
+      e.preventDefault();
+      goTo(index);
+    });
+    // keyboard users: focusing something in another station flies there
+    document.addEventListener("focusin", (e) => {
+      if (!on) return;
+      const index = stationEls.findIndex((el) => el.contains(e.target as Node));
+      if (index >= 0 && index !== active) window.scrollTo({ top: index * segLen });
+    });
+  } else {
+    root.classList.remove("journey-pending");
+  }
+
+  // ---- depth on hover: cards lift toward you in 3D (mouse and pen only) ----
+  if (motion && finePointer) {
+    document.querySelectorAll<HTMLElement>(".focus li, .skills > div, .cert, .degree, .stats li, .principles li").forEach((card) => {
+      card.classList.add("depth");
+      card.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(700px) rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg) translateZ(18px)`;
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.transform = "";
+      });
     });
   }
 

@@ -44,6 +44,18 @@ const server = await serve();
 const base = `http://127.0.0.1:${server.address().port}`;
 // CI uses the Chrome already installed on the runner (PW_CHANNEL=chrome); locally, Playwright's Chromium.
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
+// Most tests check the flat page. The 3D journey has its own tests below (journey: true).
+const launchPage = browser.newPage.bind(browser);
+browser.newPage = async ({ journey = false, ...options } = {}) => {
+  const p = await launchPage(options);
+  await p.addInitScript((j) => {
+    try {
+      sessionStorage.setItem("intro-seen", "1");
+      if (!j) localStorage.setItem("portfolio-view", "flat");
+    } catch {}
+  }, journey);
+  return p;
+};
 
 for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["mobile", { width: 390, height: 844 }]]) {
   const page = await browser.newPage({ viewport });
@@ -249,6 +261,57 @@ await test("hero numbers match the page: certifications earned", async () => {
   const stated = await page.locator(".hero-stats div", { hasText: "Certifications earned" }).locator("dd").innerText();
   const listed = await page.locator("#education .cert").count();
   assert.equal(Number(stated), listed);
+});
+
+await test("3D journey: sections become stations and scrolling flies between them", async () => {
+  const j = await browser.newPage({ journey: true, viewport: { width: 1440, height: 900 } });
+  await j.goto(base);
+  await j.locator("html.journey").waitFor();
+  assert.equal(await j.locator("main .station").count(), 9);
+  assert.equal(await j.locator(".station-active").getAttribute("id"), "top");
+  const seg = await j.evaluate(() => Math.round(innerHeight * 1.1));
+  await j.evaluate((y) => window.scrollTo(0, y), seg * 4);
+  await j.waitForFunction(() => document.querySelector(".station-active")?.id === "experience");
+  assert.equal(await j.locator('#menu a[href="#experience"]').getAttribute("aria-current"), "true");
+  await j.locator("#tab-gs").click();
+  assert.equal(await j.locator("#panel-gs").isVisible(), true);
+  await j.close();
+});
+
+await test("3D journey: nav links fly the camera instead of jumping", async () => {
+  const j = await browser.newPage({ journey: true, viewport: { width: 1440, height: 900 } });
+  await j.goto(base);
+  await j.locator("html.journey").waitFor();
+  await j.locator('#menu a[href="#education"]').click();
+  await j.waitForFunction(() => document.querySelector(".station-active")?.id === "education", null, { timeout: 8000 });
+  await j.close();
+});
+
+await test("3D journey: the Flat view switch turns it off and is remembered", async () => {
+  const j = await browser.newPage({ journey: true, viewport: { width: 1440, height: 900 } });
+  await j.goto(base);
+  await j.locator("html.journey").waitFor();
+  await j.locator("#view-btn").click();
+  assert.equal(await j.locator("html.journey").count(), 0);
+  assert.equal(await j.locator("#view-btn").getAttribute("aria-pressed"), "true");
+  await j.reload();
+  await j.locator("#experience").waitFor();
+  assert.equal(await j.locator("html.journey").count(), 0);
+  await j.close();
+});
+
+await test("3D journey stays off on phones and with reduced motion", async () => {
+  const phone = await browser.newPage({ journey: true, viewport: { width: 390, height: 844 } });
+  await phone.goto(base);
+  await phone.waitForLoadState("networkidle");
+  assert.equal(await phone.locator("html.journey").count(), 0);
+  assert.equal(await phone.locator("#experience").isVisible(), true);
+  await phone.close();
+  const calm = await browser.newPage({ journey: true, reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
+  await calm.goto(base);
+  await calm.waitForLoadState("networkidle");
+  assert.equal(await calm.locator("html.journey").count(), 0);
+  await calm.close();
 });
 
 await test("unknown pages return the 404 page", async () => {

@@ -5,6 +5,10 @@
   d.classList.add("js");
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   d.classList.add("motion");
+  // the 3D journey needs room; hide the flat page until app.js has built the world
+  var flat = false;
+  try { flat = localStorage.getItem("portfolio-view") === "flat"; } catch (e) { /* default to 3D */ }
+  if (!flat && window.innerWidth >= 1000 && window.innerHeight >= 600) d.classList.add("journey-pending");
   try {
     if (!sessionStorage.getItem("intro-seen")) {
       d.classList.add("intro");

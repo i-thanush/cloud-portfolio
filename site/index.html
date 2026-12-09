@@ -45,6 +45,7 @@
       <a href="#education">Education</a>
       <a class="nav-cta" href="#contact">Contact</a>
     </nav>
+    <button class="view-btn" id="view-btn" type="button" aria-pressed="false" hidden>Flat view</button>
   </header>
 
   <main id="main">
@@ -72,8 +73,9 @@
           <p class="kicker reveal">Software Engineer · Amazon</p>
           <h1 id="hero-title" class="reveal">Sai Thanush</h1>
           <p class="hero-role reveal">
-            <span class="sr">Services and APIs, data, cloud infrastructure, testing and delivery.</span>
-            <span class="typed" id="typed" aria-hidden="true">Services and APIs in Java, Python and TypeScript</span><span class="caret" aria-hidden="true"></span>
+            <span class="sr">Software engineer working across services, data, cloud and delivery.</span>
+            <span aria-hidden="true">I'm a</span>
+            <span class="flip" aria-hidden="true"><span class="flip-card" id="typed">Software Engineer</span></span>
           </p>
           <div class="hero-cta reveal">
             <a class="btn btn-primary" href="#projects">View work</a>
@@ -139,7 +141,7 @@
       </div>
     </section>
 
-    <section class="band band-impact band-dark" aria-labelledby="impact-title">
+    <section class="band band-impact band-dark" id="results" aria-labelledby="impact-title">
       <div class="wrap">
         <h2 id="impact-title" class="reveal">Results from past roles</h2>
         <ul class="stats">
@@ -172,7 +174,8 @@
             <button type="button" role="tab" id="tab-gs" aria-controls="panel-gs" aria-selected="false" tabindex="-1">Goldman Sachs</button>
             <button type="button" role="tab" id="tab-coforge" aria-controls="panel-coforge" aria-selected="false" tabindex="-1">Coforge</button>
           </div>
-          <article class="panel" role="tabpanel" id="panel-amazon" aria-labelledby="tab-amazon" tabindex="0">
+          <article class="panel" role="tabpanel" id="panel-amazon" data-era="2025" aria-labelledby="tab-amazon" tabindex="0">
+            <p class="era" aria-hidden="true">2025</p>
             <h3>Software Engineer · <span>Amazon</span></h3>
             <p class="when">Sep 2025 – present · Austin, TX · AWS infrastructure</p>
             <ul>
@@ -183,7 +186,8 @@
             </ul>
             <ul class="tags"><li>Java</li><li>Python</li><li>TypeScript</li><li>Lambda</li><li>DynamoDB</li><li>SQS</li><li>ECS/Fargate</li><li>AWS CDK</li><li>Step Functions</li></ul>
           </article>
-          <article class="panel" role="tabpanel" id="panel-gs" aria-labelledby="tab-gs" tabindex="0">
+          <article class="panel" role="tabpanel" id="panel-gs" data-era="2024" aria-labelledby="tab-gs" tabindex="0">
+            <p class="era" aria-hidden="true">2024</p>
             <h3>Software Engineer · <span>Goldman Sachs</span></h3>
             <p class="when">May 2024 – Aug 2025 · Remote</p>
             <ul>
@@ -193,7 +197,8 @@
             </ul>
             <ul class="tags"><li>EC2</li><li>S3</li><li>Lambda</li><li>RDS</li><li>Terraform</li><li>CloudFormation</li><li>Jenkins</li><li>GitLab CI/CD</li></ul>
           </article>
-          <article class="panel" role="tabpanel" id="panel-coforge" aria-labelledby="tab-coforge" tabindex="0">
+          <article class="panel" role="tabpanel" id="panel-coforge" data-era="2019" aria-labelledby="tab-coforge" tabindex="0">
+            <p class="era" aria-hidden="true">2019</p>
             <h3>Software Engineer · <span>Coforge</span></h3>
             <p class="when">Nov 2019 – Dec 2022</p>
             <ul>
@@ -254,7 +259,7 @@
               behind CloudFront and deployed by GitHub Actions with short-lived credentials.</p>
             <dl class="proof">
               <div><dt>Long-lived AWS keys</dt><dd>0</dd></div>
-              <div><dt>Browser tests per run</dt><dd>27</dd></div>
+              <div><dt>Browser tests per run</dt><dd>31</dd></div>
               <div><dt>Runtime libraries</dt><dd>0</dd></div>
             </dl>
             <details class="accordion">
