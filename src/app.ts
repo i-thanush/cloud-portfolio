@@ -18,8 +18,37 @@
     const tickClock = (): void => {
       clock.textContent = fmt.format(new Date());
     };
+    const today = byId("today");
+    const dfmt = new Intl.DateTimeFormat("en-GB", { timeZone: "America/Chicago", day: "numeric", month: "long", year: "numeric" });
+    const tickDate = (): void => {
+      if (today) today.textContent = dfmt.format(new Date());
+    };
     tickClock();
-    window.setInterval(tickClock, 30000);
+    tickDate();
+    window.setInterval(() => { tickClock(); tickDate(); }, 30000);
+  }
+
+  // ---- pull cord: switch the lights on and off (remembered; boot.js applies it before paint) ----
+  const cord = byId<HTMLButtonElement>("cord");
+  const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (cord) {
+    const setLight = (light: boolean): void => {
+      if (light) root.setAttribute("data-theme", "light");
+      else root.removeAttribute("data-theme");
+      cord.setAttribute("aria-pressed", String(light));
+      themeMeta?.setAttribute("content", light ? "#f4f1ea" : "#161616");
+      document.dispatchEvent(new CustomEvent("theme-change"));
+    };
+    setLight(root.getAttribute("data-theme") === "light");
+    cord.addEventListener("click", () => {
+      const light = root.getAttribute("data-theme") !== "light";
+      setLight(light);
+      try {
+        localStorage.setItem("portfolio-theme", light ? "light" : "dark");
+      } catch { /* this page only */ }
+      cord.classList.add("tug");
+      window.setTimeout(() => cord.classList.remove("tug"), 260);
+    });
   }
 
   // ---- nav: background once scrolled, mobile menu, scroll progress, back-to-top ----
@@ -137,6 +166,8 @@
       window.setTimeout(() => {
         n = (n + 1) % roles.length;
         typed.textContent = roles[n]!;
+        const rn = byId("role-n");
+        if (rn) rn.textContent = String(n + 1).padStart(2, "0");
         typed.classList.remove("out");
         void typed.offsetWidth; // restart the animation
         typed.classList.add("in");
@@ -145,40 +176,102 @@
     window.setTimeout(() => window.setInterval(flip, 2600), introDelay + 1200);
   }
 
-  // ---- experience tabs (WAI-ARIA tabs pattern: arrows, Home, End) ----
-  const tablist = document.querySelector<HTMLElement>("#exp-tabs [role=tablist]");
-  if (tablist) {
-    const tabs = Array.from(tablist.querySelectorAll<HTMLButtonElement>("[role=tab]"));
-    const select = (tab: HTMLButtonElement, focus: boolean): void => {
-      for (const t of tabs) {
-        const on = t === tab;
-        t.setAttribute("aria-selected", String(on));
-        t.tabIndex = on ? 0 : -1;
-        const panel = byId(t.getAttribute("aria-controls") ?? "");
-        if (panel) panel.hidden = !on;
+  // ---- doors: each opens onto a room with what that part of the work covers ----
+  const doorBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".door-btn"));
+  if (doorBtns.length) {
+    const openRoom = (btn: HTMLButtonElement): void => {
+      for (const b of doorBtns) {
+        const on = b === btn;
+        b.setAttribute("aria-expanded", String(on));
+        const room = byId(b.getAttribute("aria-controls") ?? "");
+        if (room) room.hidden = !on;
       }
-      const n = byId("exp-n");
-      if (n) n.textContent = String(tabs.indexOf(tab) + 1).padStart(2, "0");
-      if (focus) tab.focus();
     };
-    select(tabs.find((t) => t.getAttribute("aria-selected") === "true") ?? tabs[0]!, false);
-    tablist.addEventListener("click", (e) => {
-      const tab = (e.target as Element).closest<HTMLButtonElement>("[role=tab]");
-      if (tab) select(tab, false);
+    openRoom(doorBtns.find((b) => b.getAttribute("aria-expanded") === "true") ?? doorBtns[0]!);
+    for (const b of doorBtns) b.addEventListener("click", () => openRoom(b));
+  }
+
+  // ---- story timeline: scroll-driven 3D ----
+  // How it works: a reading line sits 42% down the window (or 35% down the timeline when the
+  // timeline scrolls on its own, as in the 3D journey). Every scroll frame, each entry's distance
+  // from that line sets how far it tilts back (rotateX), sinks (translateZ), fades and softens.
+  // The nearest entry becomes the current one: the big year, date range and counter follow it.
+  const timeline = byId("timeline");
+  if (timeline) {
+    const entries = Array.from(timeline.querySelectorAll<HTMLElement>(".entry"));
+    const yearEl = byId("story-year"), rangeEl = byId("story-range"), nEl = byId("exp-n"), barEl = byId("story-bar");
+    let current = -1, lockUntil = 0, sraf = 0;
+    const activate = (i: number): void => {
+      if (i === current || !entries[i]) return;
+      current = i;
+      const e = entries[i]!;
+      entries.forEach((x, k) => x.classList.toggle("is-active", k === i));
+      if (yearEl) yearEl.textContent = e.dataset["year"] ?? "";
+      if (rangeEl) rangeEl.textContent = e.dataset["range"] ?? "";
+      if (nEl) nEl.textContent = String(i + 1).padStart(2, "0");
+      barEl?.style.setProperty("width", `${(((i + 1) / entries.length) * 100).toFixed(1)}%`);
+      if (motion && yearEl) {
+        yearEl.classList.remove("tick");
+        void yearEl.offsetWidth;
+        yearEl.classList.add("tick");
+      }
+    };
+    const shape = (): void => {
+      sraf = 0;
+      const own = timeline.scrollHeight > timeline.clientHeight + 4;
+      const box = timeline.getBoundingClientRect();
+      const ref = own ? box.top + box.height * 0.35 : window.innerHeight * 0.42;
+      const span = own ? box.height : window.innerHeight;
+      let best = 0, bestD = Infinity;
+      entries.forEach((e, k) => {
+        const r = e.getBoundingClientRect();
+        const d = (r.top + Math.min(r.height / 2, 90) - ref) / span;
+        if (Math.abs(d) < bestD) { bestD = Math.abs(d); best = k; }
+        if (motion) {
+          const a = Math.max(-1, Math.min(1, d * 1.8)), m = Math.abs(a);
+          e.style.setProperty("--rx", `${(-a * 16).toFixed(2)}deg`);
+          e.style.setProperty("--tz", `${(-m * 70).toFixed(1)}px`);
+          e.style.setProperty("--o", (1 - m * 0.5).toFixed(3));
+          e.style.setProperty("--b", `${(m * 0.7).toFixed(2)}px`);
+        }
+      });
+      if (performance.now() > lockUntil) activate(best);
+    };
+    const queue = (): void => {
+      if (!sraf) sraf = requestAnimationFrame(shape);
+    };
+    activate(0);
+    shape();
+    window.addEventListener("scroll", queue, { passive: true });
+    timeline.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    document.addEventListener("station-change", queue);
+    const bring = (i: number): void => {
+      activate(i);
+      lockUntil = performance.now() + 900;
+      const e = entries[i]!;
+      if (timeline.scrollHeight > timeline.clientHeight + 4) {
+        timeline.scrollTo({ top: e.offsetTop - timeline.clientHeight * 0.2, behavior: motion ? "smooth" : "auto" });
+      } else if (!root.classList.contains("journey")) {
+        e.scrollIntoView({ block: "center", behavior: motion ? "smooth" : "auto" });
+      }
+    };
+    timeline.addEventListener("click", (ev) => {
+      const e = (ev.target as Element).closest<HTMLElement>(".entry");
+      if (e && !(ev.target as Element).closest("a")) bring(entries.indexOf(e));
     });
-    tablist.addEventListener("keydown", (e) => {
-      const i = tabs.indexOf(document.activeElement as HTMLButtonElement);
+    timeline.addEventListener("focusin", (ev) => {
+      const i = entries.indexOf(ev.target as HTMLElement);
+      if (i >= 0) { activate(i); lockUntil = performance.now() + 900; }
+    });
+    timeline.addEventListener("keydown", (ev) => {
+      const i = entries.indexOf(document.activeElement as HTMLElement);
       if (i < 0) return;
-      const moves: Record<string, number> = {
-        ArrowRight: (i + 1) % tabs.length,
-        ArrowLeft: (i - 1 + tabs.length) % tabs.length,
-        Home: 0,
-        End: tabs.length - 1,
-      };
-      const to = moves[e.key];
-      if (to === undefined) return;
-      e.preventDefault();
-      select(tabs[to]!, true);
+      const to = ev.key === "ArrowDown" ? i + 1 : ev.key === "ArrowUp" ? i - 1 : ev.key === "Home" ? 0 : ev.key === "End" ? entries.length - 1 : -2;
+      if (to === -2 || !entries[to]) return;
+      ev.preventDefault();
+      entries[to]!.focus({ preventScroll: true });
+      bring(to);
     });
   }
 
@@ -660,124 +753,133 @@
     shape();
   }
 
-  // ---- 3D point network behind the hero (the idea behind Vanta-style backgrounds) ----
-  // How it works: points live in a 3D box. Each frame the box is rotated a little (plus a tilt that
-  // follows the pointer) and every point is projected to 2D with perspective: farther points are
-  // drawn smaller and fainter. Because the rotation is rigid, the pairs of points close enough to
-  // be joined by a line never change, so they are found once instead of every frame.
-  const canvas = byId<HTMLCanvasElement>("embers");
-  const ctx = canvas?.getContext("2d") ?? null;
-  if (canvas && ctx) {
-    interface P3 { x: number; y: number; z: number; r: number; warm: boolean }
-    let w = 0, h = 0, running = false, visible = true, raf = 0, t0 = performance.now();
-    let pts: P3[] = [];
-    let pairs: [number, number, number][] = []; // a, b, closeness 0..1
-    let tiltX = 0, tiltY = 0, aimX = 0, aimY = 0;
-    let hues: [number, number] = [174, 185];
-    const readHues = (): void => {
-      const css = getComputedStyle(root);
-      const a = Number.parseFloat(css.getPropertyValue("--e1"));
-      const b = Number.parseFloat(css.getPropertyValue("--e2"));
-      hues = [Number.isFinite(a) ? a : 174, Number.isFinite(b) ? b : 185];
+  // ---- halftone shader on the portrait (WebGL, no libraries) ----
+  // How it works: the portrait is a texture. For each pixel the fragment shader finds the centre
+  // of its cell on a grid turned 45 degrees, reads the brightness there, and draws a round dot
+  // whose radius grows with that brightness (in the page's ink on the page's paper colour).
+  // "mixv" blends from the plain black-and-white photo to the halftone; scrolling raises it and
+  // the cells grow, so the portrait dissolves into print as you leave the hero. Around the
+  // pointer a lens shows the halftone early. The canvas only redraws when something changes.
+  const ht = byId<HTMLCanvasElement>("halftone");
+  const portrait = document.querySelector<HTMLImageElement>("img.portrait");
+  const gl = ht && portrait && motion ? ht.getContext("webgl", { antialias: false }) : null;
+  if (ht && portrait && gl) {
+    const VS = "attribute vec2 p; varying vec2 v; void main(){ v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }";
+    const FS = `precision mediump float;
+varying vec2 v;
+uniform sampler2D img;
+uniform vec2 res;
+uniform float cell;
+uniform float mixv;
+uniform vec2 mouse;
+uniform vec3 ink;
+uniform vec3 paper;
+const float A = 0.7854;
+float lum(vec3 c){ return dot(c, vec3(0.299, 0.587, 0.114)); }
+void main(){
+  vec2 uv = vec2(v.x, 1.0 - v.y);
+  mat2 rot = mat2(cos(A), sin(A), -sin(A), cos(A));
+  mat2 inv = mat2(cos(A), -sin(A), sin(A), cos(A));
+  vec2 q = rot * (uv * res);
+  vec2 c = (floor(q / cell) + 0.5) * cell;
+  vec2 cuv = clamp((inv * c) / res, 0.0, 1.0);
+  float r = sqrt(lum(texture2D(img, cuv).rgb)) * 0.64;
+  float d = length(q - c) / cell;
+  float dotv = 1.0 - smoothstep(r - 0.08, r + 0.08, d);
+  float g = clamp((lum(texture2D(img, uv).rgb) - 0.5) * 1.08 + 0.5, 0.0, 1.0) * 0.95;
+  float lens = mouse.x < 0.0 ? 0.0 : 1.0 - smoothstep(0.08, 0.24, distance(uv, mouse));
+  float m = clamp(max(mixv, lens), 0.0, 1.0);
+  gl_FragColor = vec4(mix(vec3(g), mix(paper, ink, dotv), m), 1.0);
+}`;
+    const compile = (type: number, src: string): WebGLShader | null => {
+      const sh = gl.createShader(type);
+      if (!sh) return null;
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
     };
-    const size = (): void => {
-      const r = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = r.width;
-      h = r.height;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = Math.round(Math.min(140, Math.max(50, (w * h) / 11000)));
-      pts = Array.from({ length: n }, () => ({
-        x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() * 2 - 1,
-        r: Math.random() * 1.6 + 0.8, warm: Math.random() < 0.25,
-      }));
-      pairs = [];
-      const LINK = 0.42;
-      for (let a2 = 0; a2 < n; a2++) {
-        for (let b2 = a2 + 1; b2 < n; b2++) {
-          const p = pts[a2]!, q = pts[b2]!;
-          const d = Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
-          if (d < LINK) pairs.push([a2, b2, 1 - d / LINK]);
+    const vs = compile(gl.VERTEX_SHADER, VS), fs = compile(gl.FRAGMENT_SHADER, FS);
+    const prog = gl.createProgram();
+    if (vs && fs && prog) {
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+    }
+    if (prog && vs && fs && gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      gl.useProgram(prog);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, "p");
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      const u = (n: string): WebGLUniformLocation | null => gl.getUniformLocation(prog, n);
+      const uRes = u("res"), uCell = u("cell"), uMix = u("mixv"), uMouse = u("mouse"), uInk = u("ink"), uPaper = u("paper");
+      const tex = gl.createTexture();
+      let ready = false, inView = true, raf = 0, mx = -1, my = -1, dpr = 1;
+      const rgb = (name: string): [number, number, number] => {
+        const parts = getComputedStyle(root).getPropertyValue(name).trim().split(/\s+/).map(Number);
+        return [(parts[0] ?? 0) / 255, (parts[1] ?? 0) / 255, (parts[2] ?? 0) / 255];
+      };
+      const colours = (): void => {
+        gl.uniform3fv(uInk, rgb("--fg-rgb"));
+        gl.uniform3fv(uPaper, rgb("--bg-rgb"));
+      };
+      const size = (): void => {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        ht.width = Math.max(1, Math.round(ht.clientWidth * dpr));
+        ht.height = Math.max(1, Math.round(ht.clientHeight * dpr));
+        gl.viewport(0, 0, ht.width, ht.height);
+        gl.uniform2f(uRes, ht.width, ht.height);
+      };
+      const draw = (): void => {
+        raf = 0;
+        if (!ready || !inView) return;
+        const t = Math.max(0, Math.min(1, window.scrollY / (window.innerHeight * 0.6)));
+        const m = t * t * (3 - 2 * t);
+        gl.uniform1f(uMix, m);
+        gl.uniform1f(uCell, (5 + m * 6) * dpr);
+        gl.uniform2f(uMouse, mx, my);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      };
+      const queue = (): void => {
+        if (!raf) raf = requestAnimationFrame(draw);
+      };
+      const load = (): void => {
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        try {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, portrait);
+        } catch {
+          return; // keep the plain photo
         }
-      }
-    };
-    const proj: { x: number; y: number; k: number }[] = [];
-    const draw = (now: number): void => {
-      const t = (now - t0) / 1000;
-      tiltX += (aimX - tiltX) * 0.05;
-      tiltY += (aimY - tiltY) * 0.05;
-      const ay = t * 0.08 + tiltX * 0.6, ax = 0.35 + tiltY * 0.4;
-      const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
-      const scale = Math.max(w, h) * 0.62, F = 2.6;
-      ctx.clearRect(0, 0, w, h);
-      pts.forEach((p, k) => {
-        const x1 = p.x * cy + p.z * sy, z1 = -p.x * sy + p.z * cy;
-        const y1 = p.y * cx - z1 * sx, z2 = p.y * sx + z1 * cx;
-        const persp = F / (F + z2);
-        proj[k] = { x: w / 2 + x1 * scale * persp, y: h / 2 + y1 * scale * persp, k: persp };
-      });
-      ctx.lineWidth = 1;
-      for (const [a2, b2, c] of pairs) {
-        const p = proj[a2]!, q = proj[b2]!;
-        const depth = Math.min(p.k, q.k);
-        ctx.strokeStyle = `hsla(${hues[0]}, 70%, 45%, ${(0.22 * c * depth).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.lineTo(q.x, q.y);
-        ctx.stroke();
-      }
-      pts.forEach((p, k) => {
-        const q = proj[k]!;
-        ctx.fillStyle = `hsla(${p.warm ? hues[1] : hues[0]}, 80%, 50%, ${(0.35 + 0.5 * (q.k - 0.7)).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(q.x, q.y, p.r * q.k, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    };
-    const frame = (now: number): void => {
-      draw(now);
-      raf = running ? requestAnimationFrame(frame) : 0;
-    };
-    const update = (): void => {
-      const should = motion && visible && !document.hidden;
-      if (should && !running) {
-        running = true;
-        raf = requestAnimationFrame(frame);
-      }
-      if (!should) {
-        running = false;
-        cancelAnimationFrame(raf);
-      }
-    };
-    readHues();
-    size();
-    draw(performance.now());
-    new MutationObserver(() => {
-      readHues();
-      draw(performance.now());
-    }).observe(root, { attributes: true, attributeFilter: ["data-palette"] });
-    const heroEl = byId("top");
-    heroEl?.addEventListener("pointermove", (e) => {
-      aimX = e.clientX / window.innerWidth - 0.5;
-      aimY = e.clientY / window.innerHeight - 0.5;
-    });
-    let resizeTimer = 0;
-    window.addEventListener("resize", () => {
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(() => {
+        ready = true;
+        root.classList.add("ht-on");
         size();
-        draw(performance.now());
-      }, 150);
-    });
-    document.addEventListener("visibilitychange", update);
-    const heroWatch = new IntersectionObserver(([entry]) => {
-      visible = entry?.isIntersecting ?? false;
-      update();
-    });
-    heroWatch.observe(canvas);
+        colours();
+        draw();
+      };
+      if (portrait.complete && portrait.naturalWidth) load();
+      else portrait.addEventListener("load", load, { once: true });
+      window.addEventListener("scroll", queue, { passive: true });
+      new ResizeObserver(() => { if (ready) { size(); queue(); } }).observe(ht);
+      document.addEventListener("theme-change", () => { colours(); queue(); });
+      ht.addEventListener("webglcontextlost", () => root.classList.remove("ht-on"));
+      const heroEl = byId("top");
+      heroEl?.addEventListener("pointermove", (e) => {
+        const r = ht.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        [mx, my] = x >= -0.2 && x <= 1.2 && y >= -0.2 && y <= 1.2 ? [x, y] : [-1, -1];
+        queue();
+      });
+      heroEl?.addEventListener("pointerleave", () => { mx = my = -1; queue(); });
+      new IntersectionObserver(([entry]) => {
+        inView = entry?.isIntersecting ?? false;
+        if (inView) queue();
+      }).observe(ht);
+    }
   }
-
-
 }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sai Thanush – Software Engineer</title>
   <meta name="description" content="Sai Thanush, software engineer at Amazon. Services and APIs, data, cloud infrastructure, testing and delivery, in Java, Python and TypeScript.">
-  <meta name="theme-color" content="#0002cc">
+  <meta name="theme-color" content="#161616">
   <link rel="canonical" href="__SITE_URL__/">
   <meta property="og:type" content="profile">
   <meta property="og:title" content="Sai Thanush – Software Engineer">
@@ -47,55 +47,55 @@
       <a href="#education">Education</a>
       <a class="nav-cta" href="#contact">Contact</a>
     </nav>
-    <p class="clock"><span>Austin</span> <time id="clock">--:--</time></p>
+    <p class="clock"><span>Austin time</span> <time id="clock">--:--</time><span class="clock-date" id="today"></span></p>
     <button class="view-btn" id="view-btn" type="button" aria-pressed="false" hidden>Flat view</button>
+    <button class="cord" id="cord" type="button" aria-pressed="false"><span class="sr">Lights on</span><span class="cord-line" aria-hidden="true"></span><span class="cord-pull" aria-hidden="true"></span></button>
   </header>
 
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title">
-      <canvas class="embers" id="embers" aria-hidden="true"></canvas>
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="hero-inner">
         <figure class="stage reveal" id="stage">
           <div class="shard" id="shard">
-            <!-- Optional: add a short clip at assets/hero.mp4 (head turning left to right) and set
-                 data-video="assets/hero.mp4" on #stage. The cursor then scrubs it; the photo is the fallback. -->
             <img class="portrait" src="assets/sai-thanush.jpg"
                  srcset="assets/sai-thanush-320.jpg 320w, assets/sai-thanush.jpg 640w"
-                 sizes="(max-width: 720px) 240px, 380px" width="640" height="640"
+                 sizes="(max-width: 720px) 260px, 460px" width="640" height="640"
                  alt="Portrait of Sai Thanush">
-            <span class="shard-edge" aria-hidden="true"></span>
+            <canvas class="halftone" id="halftone" aria-hidden="true"></canvas>
           </div>
-        </figure>
-        <div class="hero-left">
-          <p class="badge reveal"><span class="pulse" aria-hidden="true"></span>Software Engineer at Amazon<span class="badge-more"> · Austin, TX · ex-Goldman Sachs</span></p>
-          <p class="hello reveal" aria-hidden="true">Hi, I'm</p>
-          <h1 id="hero-title" class="reveal">Sai Thanush</h1>
-          <p class="hero-role reveal">
-            <span class="sr">Software engineer working across services, data, cloud and delivery.</span>
-            <span aria-hidden="true">I'm a</span>
-            <span class="flip" aria-hidden="true"><span class="flip-card" id="typed">Software Engineer</span></span>
-          </p>
-          <div class="hero-cta reveal">
-            <a class="btn btn-primary" href="#projects">View work</a>
-            <a class="btn btn-glass" href="#contact">Get in touch</a>
-          </div>
-        </div>
-        <div class="hero-right reveal">
-          <p class="statement">I build software teams can <em>trust on a Friday deploy</em>: services, data, cloud and the pipelines between them.</p>
-          <dl class="hero-stats">
+          <dl class="hero-stats ability">
             <div><dt>Years building software</dt><dd>5+</dd></div>
             <div><dt>Clouds in production</dt><dd>3</dd></div>
             <div><dt>Certifications earned</dt><dd>4</dd></div>
           </dl>
+        </figure>
+        <div class="hero-left">
+          <p class="badge reveal"><span class="pulse" aria-hidden="true"></span>Software Engineer at Amazon<span class="badge-more"> · ex-Goldman Sachs</span></p>
+          <h1 id="hero-title" class="reveal"><span class="hello">Hi, I'm</span> Sai Thanush.</h1>
+          <p class="hero-role reveal">
+            <span class="sr">Software engineer working across services, data, cloud and delivery.</span>
+            <span class="iam" aria-hidden="true">I am a</span>
+            <span class="flip" aria-hidden="true"><span class="flip-card" id="typed">Software Engineer</span><span class="flip-n"><span id="role-n">01</span> / 05</span></span>
+          </p>
+          <p class="statement reveal">I build software teams can <em>trust on a Friday deploy</em>: services, data, cloud and the pipelines between them.</p>
+          <div class="hero-cta reveal">
+            <a class="btn btn-primary" href="#projects">View my work<span class="btn-arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn-glass" href="#contact">Get in touch</a>
+          </div>
         </div>
       </div>
-      <a class="scroll-cue" href="#about" aria-label="Scroll to About"><span aria-hidden="true"></span></a>
+      <div class="hero-strip">
+        <span>Open to conversations</span>
+        <span>Austin, Texas</span>
+        <a href="#about">Scroll to explore <span aria-hidden="true">↓</span></a>
+      </div>
     </section>
 
     <section class="band" id="about" aria-labelledby="about-title">
-      <div class="wrap about">
+      <div class="wrap">
         <div class="about-copy">
+          <p class="eyebrow reveal">About</p>
           <h2 id="about-title" class="reveal">A software engineer across the whole product</h2>
           <p class="reveal">I design services and APIs, model the data behind them, build the cloud infrastructure
             they run on, and write the tests, pipelines and monitoring that keep them healthy. I'm comfortable
@@ -103,30 +103,63 @@
           <p class="reveal">Today I'm a software engineer at Amazon on an AWS infrastructure team. Before that I
             designed AWS solutions at Goldman Sachs and moved enterprise applications to Azure at Coforge.</p>
         </div>
-        <ul class="focus doors">
-          <li class="door-frame reveal" tabindex="0">
-            <div class="door-back"><p>REST and event-driven services in Java, Python and TypeScript, with validation, auth and clear errors.</p></div>
-            <div class="door"><h3>Services and APIs</h3><p class="door-sum">Java · Python · TypeScript</p><span class="knob" aria-hidden="true"></span></div>
-          </li>
-          <li class="door-frame reveal" tabindex="0">
-            <div class="door-back"><p>Relational and key-value models on PostgreSQL, RDS and DynamoDB, with migrations and safe concurrency.</p></div>
-            <div class="door"><h3>Data</h3><p class="door-sum">PostgreSQL · DynamoDB · RDS</p><span class="knob" aria-hidden="true"></span></div>
-          </li>
-          <li class="door-frame reveal" tabindex="0">
-            <div class="door-back"><p>AWS, Azure and GCP, defined in code with CDK, CloudFormation and Terraform, on containers or serverless.</p></div>
-            <div class="door"><h3>Cloud and infrastructure</h3><p class="door-sum">AWS · Azure · GCP, as code</p><span class="knob" aria-hidden="true"></span></div>
-          </li>
-          <li class="door-frame reveal" tabindex="0">
-            <div class="door-back"><p>Unit, API, browser and load tests in CI, release automation, alarms, on-call and root-cause analysis.</p></div>
-            <div class="door"><h3>Quality and delivery</h3><p class="door-sum">Tests · CI/CD · on-call</p><span class="knob" aria-hidden="true"></span></div>
-          </li>
-        </ul>
-        <p class="door-hint reveal" aria-hidden="true">Hover or tap a door to look inside</p>
+        <h3 class="doors-title reveal" id="doors-title">What happens behind the doors</h3>
+        <div class="corridor reveal" id="corridor">
+          <ul class="doors">
+            <li><button class="door-btn" type="button" aria-controls="room-services" aria-expanded="true"><span class="door"><span class="plate">Services</span><span class="door-sum">Java · Python · TypeScript</span><span class="knob" aria-hidden="true"></span></span><span class="enter" aria-hidden="true">Click to enter</span><span class="sr">Open the services and APIs room</span></button></li>
+            <li><button class="door-btn" type="button" aria-controls="room-data" aria-expanded="false"><span class="door"><span class="plate">Data</span><span class="door-sum">PostgreSQL · DynamoDB · RDS</span><span class="knob" aria-hidden="true"></span></span><span class="enter" aria-hidden="true">Click to enter</span><span class="sr">Open the data room</span></button></li>
+            <li><button class="door-btn" type="button" aria-controls="room-cloud" aria-expanded="false"><span class="door"><span class="plate">Cloud</span><span class="door-sum">AWS · Azure · GCP, as code</span><span class="knob" aria-hidden="true"></span></span><span class="enter" aria-hidden="true">Click to enter</span><span class="sr">Open the cloud and infrastructure room</span></button></li>
+            <li><button class="door-btn" type="button" aria-controls="room-delivery" aria-expanded="false"><span class="door"><span class="plate">Delivery</span><span class="door-sum">Tests · CI/CD · on-call</span><span class="knob" aria-hidden="true"></span></span><span class="enter" aria-hidden="true">Click to enter</span><span class="sr">Open the quality and delivery room</span></button></li>
+          </ul>
+          <div class="rooms" aria-live="polite">
+            <article class="room" id="room-services">
+              <h4>Services and APIs</h4>
+              <p class="room-sub">From contract to running service</p>
+              <ul class="check">
+                <li>REST and event-driven services in Java, Python and TypeScript</li>
+                <li>Validation, authentication and one clear error format</li>
+                <li>Messaging with SQS, orchestration with Step Functions</li>
+                <li>API frameworks such as Starlette and Pydantic</li>
+              </ul>
+            </article>
+            <article class="room" id="room-data">
+              <h4>Data</h4>
+              <p class="room-sub">Models that hold up under concurrency</p>
+              <ul class="check">
+                <li>Relational and key-value models on PostgreSQL, RDS and DynamoDB</li>
+                <li>Schema migrations that replicas can run safely together</li>
+                <li>Conditional writes so two workers can't both succeed</li>
+                <li>Portable SQL layers that also run on SQLite for tests</li>
+              </ul>
+            </article>
+            <article class="room" id="room-cloud">
+              <h4>Cloud and infrastructure</h4>
+              <p class="room-sub">Defined in code, on three clouds</p>
+              <ul class="check">
+                <li>AWS, Azure and GCP in production</li>
+                <li>Infrastructure as code with CDK, CloudFormation and Terraform</li>
+                <li>Containers on ECS/Fargate, Kubernetes and AKS</li>
+                <li>Serverless with Lambda, S3 and Step Functions</li>
+              </ul>
+            </article>
+            <article class="room" id="room-delivery">
+              <h4>Quality and delivery</h4>
+              <p class="room-sub">Shipped, watched and recovered</p>
+              <ul class="check">
+                <li>Unit, API, browser and load tests in every pipeline</li>
+                <li>CI/CD and release automation on GitHub Actions, Jenkins and GitLab</li>
+                <li>Metrics, structured logs, alarms and SLOs</li>
+                <li>On-call ownership and root-cause analysis</li>
+              </ul>
+            </article>
+          </div>
+        </div>
       </div>
     </section>
 
     <section class="band band-impact band-dark" id="results" aria-labelledby="impact-title">
       <div class="wrap">
+        <p class="eyebrow reveal">Results</p>
         <h2 id="impact-title" class="reveal">Results from past roles</h2>
         <ul class="stats">
           <li class="reveal"><span class="stat" data-count="25" data-suffix="%">25%</span><span>better system performance, with 20% lower latency</span><small>Goldman Sachs</small></li>
@@ -139,6 +172,7 @@
 
     <section class="band" id="principles" aria-labelledby="principles-title">
       <div class="wrap">
+        <p class="eyebrow reveal">Approach</p>
         <h2 id="principles-title" class="reveal">How I work</h2>
         <ol class="principles">
           <li class="reveal"><h3>Small, reviewed steps</h3><p>I break features into endpoints, data changes and UI pieces, and ship each one reviewed and tested before the next.</p></li>
@@ -150,67 +184,60 @@
     </section>
 
     <section class="band band-dark" id="experience" aria-labelledby="exp-title">
-      <div class="wrap">
-        <h2 id="exp-title" class="reveal">Experience</h2>
-        <div class="tabs reveal" id="exp-tabs">
-          <p class="exp-count" aria-hidden="true"><span id="exp-n">01</span> / 03</p>
-          <div class="tablist" role="tablist" aria-label="Employers">
-            <button type="button" role="tab" id="tab-amazon" aria-controls="panel-amazon" aria-selected="true">Amazon</button>
-            <button type="button" role="tab" id="tab-gs" aria-controls="panel-gs" aria-selected="false" tabindex="-1">Goldman Sachs</button>
-            <button type="button" role="tab" id="tab-coforge" aria-controls="panel-coforge" aria-selected="false" tabindex="-1">Coforge</button>
-          </div>
-          <article class="panel" role="tabpanel" id="panel-amazon" data-era="2025" aria-labelledby="tab-amazon" tabindex="0">
-            <p class="era" aria-hidden="true">2025</p>
-            <h3>Software Engineer · <span>Amazon</span></h3>
-            <p class="when">Sep 2025 – present · Austin, TX · AWS infrastructure</p>
-            <ul>
-              <li>Build and operate backend services in Java, Python and TypeScript on AWS (Lambda, S3, SQS, ECS/Fargate, DynamoDB).</li>
-              <li>Develop self-service infrastructure automation that lets internal teams provision and manage compute resources on their own.</li>
-              <li>Build CI/CD and release automation with AWS CDK, CloudFormation and Step Functions.</li>
-              <li>Build automation tools that reduce operational toil, and own on-call, alarms and root-cause analyses.</li>
-            </ul>
-            <ul class="tags"><li>Java</li><li>Python</li><li>TypeScript</li><li>Lambda</li><li>DynamoDB</li><li>SQS</li><li>ECS/Fargate</li><li>AWS CDK</li><li>Step Functions</li></ul>
-          </article>
-          <article class="panel" role="tabpanel" id="panel-gs" data-era="2024" aria-labelledby="tab-gs" tabindex="0">
-            <p class="era" aria-hidden="true">2024</p>
-            <h3>Software Engineer · <span>Goldman Sachs</span></h3>
-            <p class="when">May 2024 – Aug 2025 · Remote</p>
-            <ul>
-              <li>Designed AWS solutions on EC2, S3, Lambda and RDS, improving system performance by 25% and cutting latency by 20%.</li>
-              <li>Automated infrastructure provisioning with Terraform and CloudFormation, reducing deployment time by 40%.</li>
-              <li>Made Jenkins and GitLab CI/CD pipelines 35% faster and reduced application downtime by 20%.</li>
-            </ul>
-            <ul class="tags"><li>EC2</li><li>S3</li><li>Lambda</li><li>RDS</li><li>Terraform</li><li>CloudFormation</li><li>Jenkins</li><li>GitLab CI/CD</li></ul>
-          </article>
-          <article class="panel" role="tabpanel" id="panel-coforge" data-era="2019" aria-labelledby="tab-coforge" tabindex="0">
-            <p class="era" aria-hidden="true">2019</p>
-            <h3>Software Engineer · <span>Coforge</span></h3>
-            <p class="when">Nov 2019 – Dec 2022</p>
-            <ul>
-              <li>Migrated on-premises applications to Azure, reducing operational costs by 40%.</li>
-              <li>Built Azure infrastructure with ARM templates, Terraform and Ansible, cutting environment setup time by 35%.</li>
-              <li>Ran containerized applications on AKS and cut incident resolution time by 25% with Azure Monitor.</li>
-            </ul>
-            <ul class="tags"><li>Azure</li><li>AKS</li><li>ARM templates</li><li>Terraform</li><li>Ansible</li><li>Azure Monitor</li></ul>
-          </article>
+      <div class="wrap story">
+        <div class="story-side">
+          <p class="eyebrow reveal">Experience</p>
+          <h2 id="exp-title" class="reveal">Let's go back in time.</h2>
+          <p class="story-year" id="story-year" aria-hidden="true">2025</p>
+          <p class="story-range" id="story-range" aria-hidden="true">Sep 2025 — present</p>
+          <p class="story-count" aria-hidden="true"><span id="exp-n">01</span> / 03 <span class="story-bar"><span id="story-bar"></span></span></p>
         </div>
+        <ol class="timeline" id="timeline">
+          <li class="entry is-active" id="entry-amazon" data-year="2025" data-range="Sep 2025 — present" tabindex="0">
+            <p class="when">Sep 2025 – present · Austin, TX · AWS infrastructure</p>
+            <h3>Software Engineer · <span>Amazon</span></h3>
+            <ul>
+                <li>Build and operate backend services in Java, Python and TypeScript on AWS (Lambda, S3, SQS, ECS/Fargate, DynamoDB).</li>
+                <li>Develop self-service infrastructure automation that lets internal teams provision and manage compute resources on their own.</li>
+                <li>Build CI/CD and release automation with AWS CDK, CloudFormation and Step Functions.</li>
+                <li>Build automation tools that reduce operational toil, and own on-call, alarms and root-cause analyses.</li>
+              </ul>
+              <ul class="tags"><li>Java</li><li>Python</li><li>TypeScript</li><li>Lambda</li><li>DynamoDB</li><li>SQS</li><li>ECS/Fargate</li><li>AWS CDK</li><li>Step Functions</li></ul>
+          </li>
+          <li class="entry" id="entry-gs" data-year="2024" data-range="May 2024 — Aug 2025" tabindex="0">
+            <p class="when">May 2024 – Aug 2025 · Remote</p>
+            <h3>Software Engineer · <span>Goldman Sachs</span></h3>
+            <ul>
+                <li>Designed AWS solutions on EC2, S3, Lambda and RDS, improving system performance by 25% and cutting latency by 20%.</li>
+                <li>Automated infrastructure provisioning with Terraform and CloudFormation, reducing deployment time by 40%.</li>
+                <li>Made Jenkins and GitLab CI/CD pipelines 35% faster and reduced application downtime by 20%.</li>
+              </ul>
+              <ul class="tags"><li>EC2</li><li>S3</li><li>Lambda</li><li>RDS</li><li>Terraform</li><li>CloudFormation</li><li>Jenkins</li><li>GitLab CI/CD</li></ul>
+          </li>
+          <li class="entry" id="entry-coforge" data-year="2019" data-range="Nov 2019 — Dec 2022" tabindex="0">
+            <p class="when">Nov 2019 – Dec 2022</p>
+            <h3>Software Engineer · <span>Coforge</span></h3>
+            <ul>
+                <li>Migrated on-premises applications to Azure, reducing operational costs by 40%.</li>
+                <li>Built Azure infrastructure with ARM templates, Terraform and Ansible, cutting environment setup time by 35%.</li>
+                <li>Ran containerized applications on AKS and cut incident resolution time by 25% with Azure Monitor.</li>
+              </ul>
+              <ul class="tags"><li>Azure</li><li>AKS</li><li>ARM templates</li><li>Terraform</li><li>Ansible</li><li>Azure Monitor</li></ul>
+          </li>
+        </ol>
       </div>
     </section>
 
     <section class="band band-projects band-dark" id="projects" aria-labelledby="proj-title">
       <div class="wrap">
+        <p class="eyebrow reveal">Work</p>
         <h2 id="proj-title" class="reveal">Open-source projects</h2>
         <p class="section-lede reveal">Built and tested end to end, with the design decisions written down.</p>
         <div class="projects">
-          <article class="project glass reveal">
-            <svg class="diagram" viewBox="0 0 420 150" role="img" aria-label="Clients send requests to the API, which stores data in PostgreSQL and exposes Prometheus metrics">
-              <g class="d-box"><rect x="6" y="52" width="90" height="46" rx="8"/><text x="51" y="80">CI/CD, tools</text></g>
-              <g class="d-box d-hot"><rect x="158" y="40" width="104" height="70" rx="10"/><text x="210" y="70">DORA API</text><text class="d-sub" x="210" y="90">Python</text></g>
-              <g class="d-box"><rect x="322" y="14" width="92" height="46" rx="8"/><text x="368" y="42">PostgreSQL</text></g>
-              <g class="d-box"><rect x="322" y="90" width="92" height="46" rx="8"/><text x="368" y="118">Prometheus</text></g>
-              <path class="d-line" d="M96 75H158M262 62 322 40M262 88l60 24"/>
-            </svg>
-            <h3>DORA Metrics Service</h3>
+          <article class="project reveal">
+            <div class="project-copy">
+              <p class="eyebrow">Backend service</p>
+              <h3>DORA Metrics Service</h3>
             <p>A REST API that records deployments and incidents, reports the four DORA delivery metrics for any
               service, and uses an LLM to write a short release-health brief.</p>
             <dl class="proof">
@@ -230,21 +257,26 @@
             </details>
             <ul class="tags"><li>Python</li><li>REST API</li><li>PostgreSQL</li><li>k6</li><li>Kubernetes</li><li>Terraform</li><li>LLM API</li></ul>
             <p class="links"><a href="https://github.com/i-thanush/dora-metrics-service" rel="noopener">Code and design notes</a></p>
-          </article>
-          <article class="project glass reveal">
-            <svg class="diagram" viewBox="0 0 420 150" role="img" aria-label="GitHub Actions tests and deploys to a private S3 bucket that CloudFront serves to visitors">
-              <g class="d-box"><rect x="6" y="52" width="100" height="46" rx="8"/><text x="56" y="80">GitHub Actions</text></g>
-              <g class="d-box"><rect x="160" y="52" width="92" height="46" rx="8"/><text x="206" y="80">Private S3</text></g>
-              <g class="d-box d-hot"><rect x="306" y="40" width="108" height="70" rx="10"/><text x="360" y="70">CloudFront</text><text class="d-sub" x="360" y="90">headers, HTTPS</text></g>
-              <path class="d-line" d="M106 75h54M252 75h54"/>
-              <text class="d-sub" x="133" y="66">OIDC</text><text class="d-sub" x="279" y="66">OAC</text>
+            </div>
+            <div class="screen"><div class="screen-glass">
+              <svg class="diagram" viewBox="0 0 420 150" role="img" aria-label="Clients send requests to the API, which stores data in PostgreSQL and exposes Prometheus metrics">
+              <g class="d-box"><rect x="6" y="52" width="90" height="46" rx="8"/><text x="51" y="80">CI/CD, tools</text></g>
+              <g class="d-box d-hot"><rect x="158" y="40" width="104" height="70" rx="10"/><text x="210" y="70">DORA API</text><text class="d-sub" x="210" y="90">Python</text></g>
+              <g class="d-box"><rect x="322" y="14" width="92" height="46" rx="8"/><text x="368" y="42">PostgreSQL</text></g>
+              <g class="d-box"><rect x="322" y="90" width="92" height="46" rx="8"/><text x="368" y="118">Prometheus</text></g>
+              <path class="d-line" d="M96 75H158M262 62 322 40M262 88l60 24"/>
             </svg>
-            <h3>This website</h3>
+            </div><span class="screen-stand" aria-hidden="true"></span></div>
+          </article>
+          <article class="project reveal">
+            <div class="project-copy">
+              <p class="eyebrow">Website and infrastructure</p>
+              <h3>This website</h3>
             <p>An accessible, responsive site written in HTML, CSS and strict TypeScript, served from a private S3 bucket
               behind CloudFront and deployed by GitHub Actions with short-lived credentials.</p>
             <dl class="proof">
               <div><dt>Long-lived AWS keys</dt><dd>0</dd></div>
-              <div><dt>Browser tests per run</dt><dd>35</dd></div>
+              <div><dt>Browser tests per run</dt><dd>38</dd></div>
               <div><dt>Runtime libraries</dt><dd>0</dd></div>
             </dl>
             <details class="accordion">
@@ -258,6 +290,16 @@
             </details>
             <ul class="tags"><li>TypeScript</li><li>HTML/CSS</li><li>Accessibility</li><li>Terraform</li><li>CloudFront</li><li>Playwright</li></ul>
             <p class="links"><a href="https://github.com/i-thanush/cloud-portfolio" rel="noopener">Code and infrastructure</a></p>
+            </div>
+            <div class="screen"><div class="screen-glass">
+              <svg class="diagram" viewBox="0 0 420 150" role="img" aria-label="GitHub Actions tests and deploys to a private S3 bucket that CloudFront serves to visitors">
+              <g class="d-box"><rect x="6" y="52" width="100" height="46" rx="8"/><text x="56" y="80">GitHub Actions</text></g>
+              <g class="d-box"><rect x="160" y="52" width="92" height="46" rx="8"/><text x="206" y="80">Private S3</text></g>
+              <g class="d-box d-hot"><rect x="306" y="40" width="108" height="70" rx="10"/><text x="360" y="70">CloudFront</text><text class="d-sub" x="360" y="90">headers, HTTPS</text></g>
+              <path class="d-line" d="M106 75h54M252 75h54"/>
+              <text class="d-sub" x="133" y="66">OIDC</text><text class="d-sub" x="279" y="66">OAC</text>
+            </svg>
+            </div><span class="screen-stand" aria-hidden="true"></span></div>
           </article>
         </div>
       </div>
@@ -265,6 +307,7 @@
 
     <section class="band" id="skills" aria-labelledby="skills-title">
       <div class="wrap">
+        <p class="eyebrow reveal">Toolbox</p>
         <h2 id="skills-title" class="reveal">Skills</h2>
         <p class="section-lede reveal">Broad on purpose: the work moves between code, data, infrastructure and operations.</p>
         <div class="pit reveal" id="pit" aria-hidden="true">
@@ -290,6 +333,7 @@
 
     <section class="band band-alt" id="education" aria-labelledby="edu-title">
       <div class="wrap">
+        <p class="eyebrow reveal">Learning</p>
         <h2 id="edu-title" class="reveal">Education and certifications</h2>
         <p class="section-lede reveal">Formal grounding in information systems and electronics, plus industry credentials across cloud, containers, infrastructure as code and IT service management.</p>
         <div class="edu">
@@ -358,6 +402,7 @@
 
     <section class="band band-contact" id="contact" aria-labelledby="contact-title">
       <div class="wrap contact reveal">
+        <p class="eyebrow">Contact</p>
         <h2 id="contact-title">Let's build something</h2>
         <p>Open to conversations about software engineering roles, from services and data to cloud and delivery.</p>
         <div class="hero-cta">

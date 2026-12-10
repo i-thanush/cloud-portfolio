@@ -3,6 +3,8 @@
 (function () {
   var d = document.documentElement;
   d.classList.add("js");
+  // the lights (pull cord in the nav) are remembered between visits
+  try { if (localStorage.getItem("portfolio-theme") === "light") d.setAttribute("data-theme", "light"); } catch (e) { /* default: dark */ }
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   d.classList.add("motion");
   // the 3D journey needs room; hide the flat page until app.js has built the world

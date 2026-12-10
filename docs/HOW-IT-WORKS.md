@@ -9,10 +9,14 @@ the page: with JavaScript off, or with reduced motion requested, the content is 
 All colours come from a handful of raw tokens on `:root` (`--bg-rgb`, `--acc-rgb`, `--fg-rgb` …).
 Everything else is derived from them, for example `--line: rgb(var(--fg-rgb) / .09)`.
 
-A "dark chapter" (`.band-dark`) re-points the same tokens to a deep teal ground. One catch worth
+A "dark chapter" (`.band-dark`) re-points the same tokens to a deeper charcoal ground. One catch worth
 knowing: a custom property that uses `var()` is resolved **where it is declared** and children
 inherit the result. So `.band-dark` must re-declare the derived tokens (`--bg`, `--line`, …), not
-only the raw ones, or they would keep the light values computed on `:root`.
+only the raw ones, or they would keep the values computed on `:root`.
+
+**The lights.** The pull cord in the nav sets `data-theme="light"` on `<html>`, and a
+`:root[data-theme="light"]` block re-points the same raw tokens to an ivory room. `boot.js` reads
+the saved choice before first paint so the page never flashes the wrong colours.
 
 ## 2. Portrait that turns toward the cursor
 
@@ -22,14 +26,16 @@ The hero listens for `pointermove`, keeps a *target* position (where the pointer
 `rotateY()/rotateX()` on the portrait inside a `perspective` container. The loop stops itself
 when current is close enough to target, so nothing runs while the pointer is still.
 
-## 3. Ink trail
+## 3. Halftone shader on the portrait
 
-A canvas sits behind the hero content. Each pointer move drops small radial-gradient "blobs"
-along the path, spaced about 6 px apart so fast strokes don't leave gaps; faster strokes get
-bigger blobs. Every frame each blob grows slightly and fades. CSS does the rest:
-`filter: blur(6px)` melts overlapping blobs into one stroke and `mix-blend-mode: multiply`
-makes it sit on the page like ink rather than paint. The blob list is capped at 400 and the
-loop stops when the last blob fades.
+The portrait is uploaded once as a WebGL texture. The fragment shader runs for every pixel of the
+canvas: it turns the pixel's position onto a grid rotated 45° (like print screens), finds the
+centre of its cell, reads the photo's brightness there and draws a round dot whose radius grows
+with that brightness (`r = sqrt(lum) × 0.64`), in the page's ink on the page's paper colour.
+A `mixv` uniform blends from the plain black-and-white photo to the halftone; it rises as you
+scroll out of the hero, and the cells grow at the same time, so the portrait dissolves into print.
+Around the pointer a soft lens shows the halftone early. The canvas only redraws on scroll,
+pointer move, resize or a lights change. Without WebGL, or with reduced motion, the photo stays.
 
 ## 4. Skill playground (tiny physics engine)
 
@@ -46,21 +52,24 @@ Dragging uses pointer capture, so the chip keeps following even if the pointer l
 release the chip keeps the pointer's last movement as its velocity: that is the "throw". The
 loop sleeps when everything is still, and only starts when the box scrolls into view.
 
-## 5. 360° tool ring
+## 5. Story timeline (scroll-driven 3D)
 
-Eight labels are placed with `rotateY(n × 45°) translateZ(radius)` inside a
-`transform-style: preserve-3d` parent that spins. `backface-visibility: hidden` hides the
-labels while they are behind the portrait.
+A reading line sits 42% down the window (or 35% down the timeline when it scrolls on its own
+inside the 3D journey). Every scroll frame, each entry's distance from that line becomes CSS
+variables for `rotateX`, `translateZ`, opacity and a slight blur, so entries above and below tilt
+back while the one on the line faces you. The nearest entry is the current one: the big year rolls
+over, and the date range and `01 / 03` counter follow it. Clicking an entry or pressing the arrow
+keys brings it to the line. Every entry keeps its full text; hover or focus sharpens any of them.
 
 ## 6. Scroll-driven motion
 
-The reading progress bar and the hero's "recede" effect use CSS scroll timelines
+The reading progress bar uses a CSS scroll timeline
 (`animation-timeline: scroll()` / `view()`), wrapped in `@supports`. Browsers without them fall
-back to a small script for the progress bar and simply skip the recede effect.
+back to a small script. The halftone portrait and the story timeline are scroll-driven in script (sections 3 and 5).
 
 ## 7. Accessibility checklist used throughout
 
-Keyboard-operable tabs (arrows, Home, End), skip link, visible focus, 44 px touch targets,
+Keyboard-operable timeline (arrows, Home, End), doors as buttons with `aria-expanded`, a pull cord with `aria-pressed`, skip link, visible focus, 44 px touch targets,
 decorative layers marked `aria-hidden`, and everything still readable with scripts off. All of
 it is checked by the Playwright tests in [`tests/site.test.mjs`](../tests/site.test.mjs).
 
@@ -77,18 +86,19 @@ and stop receiving clicks. Links, keyboard focus and the side dots all move the 
 scroll position; each frame it moves 12% of the way there. The scrollbar, keyboard and screen
 readers keep working natively because the scrolling itself is never hijacked.
 
-## 9. 3D point network (the idea behind Vanta-style backgrounds)
+## 9. Doors and rooms
 
-Points live in a 3D box that rotates slowly and tilts toward the pointer. Each frame, every point
-is rotated (two 2D rotations: around Y, then X) and projected with perspective
-(`scale = F / (F + z)`), so far points are smaller and fainter. The rotation is rigid, so the
-pairs of points close enough to be linked never change; they are computed once on resize.
+Each door is a `<button>` with `aria-controls` pointing at its room. Opening one sets
+`aria-expanded`, shows its room and hides the others. The door leaf is a child with
+`transform-origin: 0 50%` that rotates on its hinge (`rotateY(-58deg)`) in a `perspective`
+parent, revealing a warm radial-gradient "light" painted behind it. Without the script every
+room is shown.
 
-## 10. Decoding headings (a classic text effect)
+## 10. Spiral-bound role card
 
-When a section title comes into view, each letter shows random glyphs and locks into place from
-left to right over about 650 ms. The real text is set as `aria-label` first, so screen readers
-only ever hear the title.
+The rings are two repeating backgrounds on a pseudo-element: small round holes
+(`radial-gradient`) and metal loops (`repeating-linear-gradient`). Each role change flips the
+page over its top edge (`transform-origin: 50% 0`, `rotateX`) and updates the `01 / 05` counter.
 
 ## 11. 3D card slider
 

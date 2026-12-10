@@ -174,24 +174,61 @@ await test("content is readable with scripts disabled", async () => {
   await ctx.close();
 });
 
-await test("experience tabs follow the WAI-ARIA tabs pattern", async () => {
-  const tabs = await browser.newPage();
-  await tabs.goto(base);
-  const sel = () => tabs.$$eval("[role=tab]", (ts) => ts.map((t) => t.getAttribute("aria-selected")));
-  assert.deepEqual(await sel(), ["true", "false", "false"]);
-  assert.equal(await tabs.locator("[role=tabpanel]:visible").count(), 1);
-  await tabs.locator("#tab-amazon").focus();
-  await tabs.keyboard.press("ArrowRight");
-  assert.deepEqual(await sel(), ["false", "true", "false"]);
-  assert.equal(await tabs.evaluate(() => document.activeElement?.id), "tab-gs");
-  assert.equal(await tabs.locator("#panel-gs").isVisible(), true);
-  await tabs.keyboard.press("End");
-  assert.deepEqual(await sel(), ["false", "false", "true"]);
-  await tabs.keyboard.press("ArrowRight");
-  assert.deepEqual(await sel(), ["true", "false", "false"], "arrow keys wrap around");
-  await tabs.locator("#tab-coforge").click();
-  assert.equal(await tabs.locator("#panel-coforge").isVisible(), true);
-  await tabs.close();
+await test("story timeline: the year, range and counter follow the current entry; arrow keys move", async () => {
+  const st = await browser.newPage();
+  await st.goto(base);
+  assert.equal(await st.locator(".entry.is-active").getAttribute("id"), "entry-amazon");
+  assert.equal(await st.locator("#story-year").innerText(), "2025");
+  await st.locator("#entry-coforge").click();
+  await st.waitForFunction(() => document.querySelector(".entry.is-active")?.id === "entry-coforge");
+  assert.equal(await st.locator("#story-year").innerText(), "2019");
+  assert.equal(await st.locator("#exp-n").innerText(), "03");
+  await st.locator("#entry-coforge").focus();
+  await st.keyboard.press("ArrowUp");
+  assert.equal(await st.evaluate(() => document.activeElement?.id), "entry-gs");
+  await st.waitForFunction(() => document.querySelector("#story-range")?.textContent?.includes("2024"));
+  // every entry keeps its full details on the page
+  assert.equal(await st.locator(".entry > ul:not(.tags) li").count(), 10);
+  await st.close();
+});
+
+await test("doors: each opens its room and the others close", async () => {
+  const d = await browser.newPage();
+  await d.goto(base);
+  assert.equal(await d.locator(".room:visible").count(), 1);
+  await d.locator('.door-btn[aria-controls="room-cloud"]').click();
+  assert.equal(await d.locator("#room-cloud").isVisible(), true);
+  assert.equal(await d.locator("#room-services").isVisible(), false);
+  assert.equal(await d.locator('.door-btn[aria-controls="room-cloud"]').getAttribute("aria-expanded"), "true");
+  await d.close();
+});
+
+await test("pull cord switches the lights and remembers it", async () => {
+  const c = await browser.newPage();
+  await c.goto(base);
+  assert.equal(await c.locator("html").getAttribute("data-theme"), null);
+  await c.locator("#cord").click();
+  assert.equal(await c.locator("html").getAttribute("data-theme"), "light");
+  assert.equal(await c.locator("#cord").getAttribute("aria-pressed"), "true");
+  await c.reload();
+  assert.equal(await c.locator("html").getAttribute("data-theme"), "light");
+  await c.close();
+});
+
+await test("halftone shader draws the portrait when WebGL is available", async () => {
+  const h = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const errs = [];
+  h.on("pageerror", (e) => errs.push(e.message));
+  await h.goto(base, { waitUntil: "networkidle" });
+  const hasGL = await h.evaluate(() => !!document.createElement("canvas").getContext("webgl"));
+  if (hasGL) {
+    await h.waitForFunction(() => document.documentElement.classList.contains("ht-on"));
+    assert.equal(await h.locator("#halftone").isVisible(), true);
+  } else {
+    assert.equal(await h.locator("img.portrait").isVisible(), true);
+  }
+  assert.deepEqual(errs, []);
+  await h.close();
 });
 
 await test("project details open and close like an accordion", async () => {
@@ -248,7 +285,9 @@ await test("skill playground: chips fall into the box and can be thrown", async 
   const before = await chip.boundingBox();
   await pg.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
   await pg.mouse.down();
-  for (let i = 1; i <= 8; i++) await pg.mouse.move(before.x + before.width / 2 + i * 25, before.y + before.height / 2 - i * 10);
+  // throw toward the middle of the box so a wall can't stop it
+  const dir = before.x + before.width / 2 < box.x + box.width / 2 ? 1 : -1;
+  for (let i = 1; i <= 8; i++) await pg.mouse.move(before.x + before.width / 2 + dir * i * 25, before.y + before.height / 2 - i * 10);
   await pg.mouse.up();
   const after = await chip.boundingBox();
   assert.ok(Math.abs(after.x - before.x) > 40, "dragging moves the chip");
@@ -281,8 +320,8 @@ await test("3D journey: sections become stations and scrolling flies between the
   await j.evaluate((y) => window.scrollTo(0, y), seg * 4);
   await j.waitForFunction(() => document.querySelector(".station-active")?.id === "experience");
   assert.equal(await j.locator('#menu a[href="#experience"]').getAttribute("aria-current"), "true");
-  await j.locator("#tab-gs").click();
-  assert.equal(await j.locator("#panel-gs").isVisible(), true);
+  await j.locator("#entry-gs").click();
+  await j.waitForFunction(() => document.querySelector(".entry.is-active")?.id === "entry-gs");
   await j.close();
 });
 
